@@ -20,7 +20,22 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/(.*)",
+        // Allow iframe embedding specifically for wedding invitation pages (/invite/*)
+        source: "/invite/:path*",
+        headers: [
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "no-referrer-when-downgrade",
+          },
+        ],
+      },
+      {
+        // Enforce strict security headers for admin, auth, and system routes
+        source: "/((?!invite).*)",
         headers: [
           {
             key: "X-Frame-Options",

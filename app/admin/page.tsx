@@ -259,6 +259,7 @@ export default function AdminPage() {
   const [domainSaving, setDomainSaving] = useState(false);
   const [domainVerifying, setDomainVerifying] = useState(false);
   const [showVercelEmbedCode, setShowVercelEmbedCode] = useState(false);
+  const [showDomainGuide, setShowDomainGuide] = useState(false);
 
   // Debounced live slug availability check
   useEffect(() => {
@@ -2247,6 +2248,74 @@ export default function AdminPage() {
                                 </p>
                               </div>
                             )}
+                            {/* Interactive Step-by-Step Custom Domain & Vercel Guide */}
+                            <div className="pt-2 border-t border-gray-200">
+                              <button
+                                type="button"
+                                onClick={() => setShowDomainGuide(!showDomainGuide)}
+                                className="w-full py-2 px-3 bg-amber-50 hover:bg-amber-100/80 border border-amber-200 text-amber-900 rounded text-xs font-bold flex items-center justify-between transition-colors"
+                              >
+                                <span className="flex items-center gap-1.5">
+                                  <span>📖</span>
+                                  <span>Need Setup Help? View Complete Custom Domain &amp; Vercel Guide</span>
+                                </span>
+                                <span>{showDomainGuide ? "▲ Hide Guide" : "▼ Read Guide"}</span>
+                              </button>
+
+                              {showDomainGuide && (
+                                <div className="mt-2 p-4 bg-amber-50/50 border border-amber-200 rounded text-xs space-y-3.5 text-[#3D3A36] font-sans leading-relaxed">
+                                  <div className="border-b border-amber-200 pb-2">
+                                    <h4 className="font-bold text-amber-900 text-sm font-serif">Complete Custom Domain &amp; Vercel Setup Manual</h4>
+                                    <p className="text-[11px] text-amber-800 opacity-90">Follow these step-by-step methods to link your purchased domain or Vercel project.</p>
+                                  </div>
+
+                                  {/* Method 1: Direct DNS Record (Recommended) */}
+                                  <div className="space-y-1.5">
+                                    <h5 className="font-bold text-xs text-[#22201E] uppercase tracking-wider flex items-center gap-1.5">
+                                      <span className="w-5 h-5 rounded-full bg-emerald-700 text-white flex items-center justify-center text-[10px] shrink-0 font-mono">1</span>
+                                      <span>Method A: Direct Custom Domain DNS Record (Recommended for PRO)</span>
+                                    </h5>
+                                    <ol className="list-decimal list-inside space-y-1 text-[11px] pl-2 text-gray-700">
+                                      <li>Log into your Domain Registrar (GoDaddy, Namecheap, Cloudflare, Hostinger, Google Domains).</li>
+                                      <li>Navigate to <strong>DNS Management</strong> / <strong>Manage DNS Records</strong>.</li>
+                                      <li>Add a <strong>CNAME Record</strong>: Host = <code className="bg-gray-100 px-1 py-0.5 rounded font-mono text-emerald-800">www</code>, Points to = <code className="bg-gray-100 px-1 py-0.5 rounded font-mono text-emerald-800">cname.vercel-dns.com</code>.</li>
+                                      <li>Add an <strong>A Record</strong>: Host = <code className="bg-gray-100 px-1 py-0.5 rounded font-mono text-emerald-800">@</code>, Points to = <code className="bg-gray-100 px-1 py-0.5 rounded font-mono text-emerald-800">76.76.21.21</code>.</li>
+                                      <li>Type your domain in the input box above and click <strong>Save Domain</strong> &amp; <strong>Verify DNS</strong>.</li>
+                                    </ol>
+                                  </div>
+
+                                  {/* Method 2: Vercel HTML Embed Code */}
+                                  <div className="space-y-1.5 border-t border-amber-200/60 pt-2">
+                                    <h5 className="font-bold text-xs text-[#22201E] uppercase tracking-wider flex items-center gap-1.5">
+                                      <span className="w-5 h-5 rounded-full bg-amber-600 text-white flex items-center justify-center text-[10px] shrink-0 font-mono">2</span>
+                                      <span>Method B: Vercel Project Deployment via HTML Embed</span>
+                                    </h5>
+                                    <ol className="list-decimal list-inside space-y-1 text-[11px] pl-2 text-gray-700">
+                                      <li>Click <strong>⚡ Get Vercel / HTML Embed Code</strong> above and click <strong>Copy Code</strong>.</li>
+                                      <li>On your computer, create a folder named <code className="bg-gray-100 px-1 py-0.5 rounded font-mono">my-wedding-site</code> and create a file inside it named <code className="bg-gray-100 px-1 py-0.5 rounded font-mono">index.html</code>.</li>
+                                      <li>Paste the copied code into <code className="bg-gray-100 px-1 py-0.5 rounded font-mono">index.html</code>.</li>
+                                      <li>Ensure the <code className="bg-gray-100 px-1 py-0.5 rounded font-mono">src="..."</code> in the iframe points to your deployed live platform address (e.g., <code className="bg-gray-100 px-1 py-0.5 rounded font-mono text-emerald-800">https://vivahaluxe.com/invite/{slugInput}</code>).</li>
+                                      <li>Deploy to Vercel by running <code className="bg-gray-100 px-1 py-0.5 rounded font-mono">npx vercel</code> or dragging the folder into your Vercel Dashboard!</li>
+                                    </ol>
+                                  </div>
+
+                                  {/* Troubleshooting & Refused Connection FAQ */}
+                                  <div className="space-y-1.5 border-t border-amber-200/60 pt-2 bg-amber-100/50 p-2.5 rounded border border-amber-300/60">
+                                    <h5 className="font-bold text-xs text-amber-900 flex items-center gap-1.5">
+                                      <span>❓ Troubleshooting &amp; Common Errors</span>
+                                    </h5>
+                                    <ul className="space-y-1.5 text-[11px] text-amber-900/90 pl-1">
+                                      <li>
+                                        <strong>"Localhost Refused to Connect" Error:</strong> When testing locally, make sure <code className="bg-white px-1 py-0.5 rounded font-mono font-bold">npm run dev</code> is actively running in your project terminal! If port 3000 is stopped, the iframe cannot connect.
+                                      </li>
+                                      <li>
+                                        <strong>DNS Propagation Delays:</strong> New CNAME/A records take between 5 minutes to 24 hours to propagate globally. Click <strong>Verify DNS</strong> to test live progress anytime.
+                                      </li>
+                                    </ul>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
                           </div>
                         )}
                       </div>

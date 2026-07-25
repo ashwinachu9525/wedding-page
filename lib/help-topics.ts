@@ -22,9 +22,9 @@ export const HELP_TOPICS: HelpTopic[] = [
   },
   {
     id: "custom-domain",
-    title: "Can I host my wedding site on a custom domain?",
-    description: "Instructions on linking a custom URL like myroyalwedding.com to your invitation.",
-    content: "Yes! When deployed on Vercel, simply enter your custom domain in the platform's domain configuration setting box. When you click send on WhatsApp, it automatically formats your exact live domain."
+    title: "How to Connect a Purchased Custom Domain (e.g. sahalandsahala.com)",
+    description: "Step-by-step instructions for pointing your purchased domain or Vercel project to your VivahaLuxe wedding invitation.",
+    content: "### Method A: Direct DNS CNAME & A Record Setup (Recommended for PRO Users)\n1. Log into your domain registrar (GoDaddy, Namecheap, Cloudflare, Google Domains).\n2. Go to DNS Management / DNS Records.\n3. Add a CNAME Record: Host `www` -> Points to `cname.vercel-dns.com`.\n4. Add an A Record: Host `@` -> Points to `76.76.21.21`.\n5. In your VivahaLuxe Admin Dashboard (`/admin`), enter your custom domain under 'Purchased Custom Domain' and click **Save Domain**.\n6. Click **Verify DNS** to confirm live DNS propagation.\n\n### Method B: Full-Bleed HTML / Vercel Embed Setup\n1. In your Admin Dashboard, click **⚡ Get Vercel / HTML Embed Code**.\n2. Click **Copy Code**.\n3. For Vercel deployment: Create a file named `index.html` in your project folder and paste the copied code.\n4. Ensure the `iframe src` points to your live server URL (e.g. `https://vivahaluxe.com/invite/sahal-and-sahala`).\n5. Deploy to Vercel using `npx vercel` or drag-and-drop on Vercel Dashboard."
   },
   {
     id: "whatsapp-invite-tutorial",
