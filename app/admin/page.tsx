@@ -2220,7 +2220,8 @@ export default function AdminPage() {
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      const code = `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>Wedding Invitation</title>\n  <style>body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;}iframe{width:100%;height:100%;border:none;}</style>\n</head>\n<body>\n  <iframe src="${window.location.origin}/invite/${slugInput}" allowfullscreen></iframe>\n</body>\n</html>`;
+                                      const pageTitle = coupleNames ? `${coupleNames.replace(/[\n\r]+/g, " ")} - Wedding Celebration` : "Wedding Celebration";
+                                      const code = `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>${pageTitle}</title>\n  <style>body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;}iframe{width:100%;height:100%;border:none;}</style>\n</head>\n<body>\n  <iframe src="${window.location.origin}/invite/${slugInput}" allowfullscreen></iframe>\n</body>\n</html>`;
                                       navigator.clipboard.writeText(code);
                                       toast.success("Vercel / HTML Embed Code copied to clipboard!");
                                     }}
@@ -2235,7 +2236,7 @@ export default function AdminPage() {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Wedding Invitation</title>
+  <title>${coupleNames ? `${coupleNames.replace(/[\n\r]+/g, " ")} - Wedding Celebration` : "Wedding Celebration"}</title>
   <style>body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;}iframe{width:100%;height:100%;border:none;}</style>
 </head>
 <body>
