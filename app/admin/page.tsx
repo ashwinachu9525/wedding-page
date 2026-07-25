@@ -2242,6 +2242,9 @@ export default function AdminPage() {
 </body>
 </html>`}
                                 </pre>
+                                <p className="text-[10px] text-amber-300 font-sans italic pt-1">
+                                  💡 <strong>Local Test Note:</strong> Keep <code className="bg-black/50 px-1 py-0.5 rounded font-mono text-amber-200">npm run dev</code> running in your terminal so <code className="bg-black/50 px-1 py-0.5 rounded font-mono text-amber-200">http://localhost:3000</code> is online!
+                                </p>
                               </div>
                             )}
                           </div>
