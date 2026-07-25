@@ -6,9 +6,24 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const slug = searchParams.get("slug");
+    const domain = searchParams.get("domain");
 
     const prisma = getPrismaClient();
     if (prisma && process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("localhost")) {
+      if (domain) {
+        const cleanDomain = domain.trim().toLowerCase().replace(/^www\./, "");
+        const invite = await prisma.invitation.findFirst({
+          where: {
+            OR: [
+              { customDomain: cleanDomain },
+              { customDomain: `www.${cleanDomain}` },
+            ],
+          },
+          select: { id: true, slug: true, customDomain: true, customDomainStatus: true },
+        });
+        return NextResponse.json(invite || null);
+      }
+
       if (slug) {
         const invite = await prisma.invitation.findUnique({
           where: { slug: slug.toLowerCase() },

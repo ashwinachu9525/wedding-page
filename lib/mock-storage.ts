@@ -32,6 +32,9 @@ export interface InvitationData {
   enableEnvelope?: boolean;
   envelopeTemplate?: string;
   rsvpDeadline?: string;
+  customDomain?: string;
+  customDomainStatus?: "PENDING" | "ACTIVE" | "ERROR";
+  customDomainVerifiedAt?: string;
   razorpayKeyId?: string;
   upiVpa?: string;
   upiQrCodeUrl?: string;
@@ -231,6 +234,9 @@ export function saveOrUpdateInvitation(data: Partial<InvitationData> & { slug: s
       enableEnvelope: Boolean(data.enableEnvelope),
       envelopeTemplate: data.envelopeTemplate || "classic-gold",
       rsvpDeadline: data.rsvpDeadline || undefined,
+      customDomain: data.customDomain || undefined,
+      customDomainStatus: data.customDomainStatus || "PENDING",
+      customDomainVerifiedAt: data.customDomainVerifiedAt || undefined,
     };
     memoryInvitations.push(newInv);
     return newInv;

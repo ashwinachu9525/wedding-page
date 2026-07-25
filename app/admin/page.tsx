@@ -251,6 +251,104 @@ export default function AdminPage() {
   const [inviteFontStyle, setInviteFontStyle] = useState<string>("cormorant_bickham");
   const [previewKey, setPreviewKey] = useState(0);
   const [viewCount, setViewCount] = useState<number>(0);
+  // Purchased Custom Domain & Custom URL state
+  const [purchasedDomainInput, setPurchasedDomainInput] = useState("");
+  const [customDomainStatus, setCustomDomainStatus] = useState<"PENDING" | "ACTIVE" | "ERROR">("PENDING");
+  const [slugChecking, setSlugChecking] = useState(false);
+  const [slugStatus, setSlugStatus] = useState<{ available: boolean | null; message: string }>({ available: true, message: "" });
+  const [domainSaving, setDomainSaving] = useState(false);
+  const [domainVerifying, setDomainVerifying] = useState(false);
+  const [showVercelEmbedCode, setShowVercelEmbedCode] = useState(false);
+
+  // Debounced live slug availability check
+  useEffect(() => {
+    if (!slugInput || slugInput.trim().length < 3) {
+      setSlugStatus({ available: false, message: "Custom link must be at least 3 characters." });
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      try {
+        setSlugChecking(true);
+        const res = await fetch(`/api/invitations/check-slug?slug=${encodeURIComponent(slugInput)}&currentSlug=${encodeURIComponent(activePreset || "rahul-anjali")}`);
+        if (res.ok) {
+          const data = await res.json();
+          setSlugStatus({
+            available: data.available,
+            message: data.error || (data.available ? "Link is available!" : "Link is already taken"),
+          });
+        }
+      } catch (e) {
+        console.warn("Slug check failed:", e);
+      } finally {
+        setSlugChecking(false);
+      }
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [slugInput, activePreset]);
+
+  const handleSaveDomainSettings = async () => {
+    try {
+      setDomainSaving(true);
+      const res = await fetch("/api/domain/set", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: activePreset || slugInput,
+          newSlug: slugInput,
+          customDomain: purchasedDomainInput,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Failed to update custom URL & domain settings.");
+        return;
+      }
+
+      if (data.slug) setSlugInput(data.slug);
+      if (data.customDomain !== undefined) setPurchasedDomainInput(data.customDomain || "");
+      if (data.customDomainStatus) setCustomDomainStatus(data.customDomainStatus);
+
+      toast.success(data.message || "Custom domain & URL settings updated successfully!");
+    } catch (err: any) {
+      toast.error(err.message || "Error updating domain settings.");
+    } finally {
+      setDomainSaving(false);
+    }
+  };
+
+  const handleVerifyDns = async () => {
+    try {
+      setDomainVerifying(true);
+      const res = await fetch("/api/domain/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: slugInput,
+          customDomain: purchasedDomainInput,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Failed to verify DNS configuration.");
+        return;
+      }
+
+      if (data.status) setCustomDomainStatus(data.status);
+      if (data.verified) {
+        toast.success(data.message);
+      } else {
+        toast.warning(data.message);
+      }
+    } catch (err: any) {
+      toast.error("Error checking DNS records.");
+    } finally {
+      setDomainVerifying(false);
+    }
+  };
 
   const handleSelectTheme = (themeKey: ThemeKey) => {
     setInviteTheme(themeKey);
@@ -1972,29 +2070,185 @@ export default function AdminPage() {
               </div>
 
               <form onSubmit={handleSaveInvitation} className="space-y-4">
-                <div className="bg-[#FAF8F5] p-3.5 rounded-xs border border-[#E8E2D9]">
-                  <div className="flex items-center justify-between mb-1">
+                {/* Custom URL Link & Purchased Domain Hub */}
+                <div className="bg-[#FAF8F5] p-4 rounded-xs border border-[#E8E2D9] space-y-4">
+                  <div className="flex items-center justify-between">
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#55514C]">
-                      Unique URL Slug (SEO Friendly)
+                      Custom Landing Page URL &amp; Domain
                     </label>
                     <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">
-                      🔒 System Generated (Unique)
+                      🌐 SEO Friendly Link
                     </span>
                   </div>
-                  <div className="flex items-center relative">
-                    <span className="bg-gray-100 border border-r-0 border-[#E8E2D9] px-3 py-2 text-xs text-gray-500 rounded-l-xs font-mono select-none">
-                      /invite/
-                    </span>
-                    <input
-                      type="text"
-                      readOnly
-                      value={slugInput}
-                      className="flex-1 bg-gray-50 border border-[#E8E2D9] px-3.5 py-2 text-xs rounded-r-xs font-bold text-emerald-800 font-mono cursor-not-allowed select-all"
-                    />
+
+                  {/* Custom Slug Input with Live Availability Check */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-[#888178] text-[11px]">Invitation URL Slug:</span>
+                      {slugChecking ? (
+                        <span className="text-[11px] text-[#888178] animate-pulse">Checking link availability...</span>
+                      ) : slugStatus.available === true ? (
+                        <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                          ✓ {slugStatus.message}
+                        </span>
+                      ) : slugStatus.available === false ? (
+                        <span className="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                          {slugStatus.message}
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <div className="flex items-center">
+                      <span className="bg-gray-100 border border-r-0 border-[#E8E2D9] px-3 py-2 text-xs text-gray-500 rounded-l-xs font-mono select-none">
+                        vivahaluxe.com/invite/
+                      </span>
+                      <input
+                        type="text"
+                        value={slugInput}
+                        onChange={(e) => setSlugInput(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}
+                        placeholder="e.g. sahal-and-sahala"
+                        className={`flex-1 bg-white border border-[#E8E2D9] px-3.5 py-2 text-xs rounded-r-xs font-bold font-mono focus:outline-none transition-colors ${
+                          slugStatus.available === false ? "border-rose-400 focus:border-rose-500 text-rose-900" : "text-emerald-900 focus:border-emerald-600"
+                        }`}
+                      />
+                    </div>
+                    <p className="text-[10px] text-[#888178] italic">
+                      Couples can share this customized link on WhatsApp, Instagram, or printed invitation cards.
+                    </p>
                   </div>
-                  <p className="text-[10px] text-[#888178] mt-1.5 italic">
-                    Strictly generated by system to ensure non-repeating values and prevent URL duplication.
-                  </p>
+
+                  {/* Purchased Custom Domain Section (PRO Feature Only) */}
+                  <div className="pt-3 border-t border-[#E8E2D9] space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-[#55514C]">
+                          Purchased Custom Domain
+                        </span>
+                        {userPlan === "PRO" ? (
+                          <span className="text-[10px] font-bold bg-amber-500/10 text-amber-700 border border-amber-500/30 px-2 py-0.5 rounded">
+                            👑 PRO Feature
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-bold bg-gray-200 text-gray-700 px-2 py-0.5 rounded">
+                            🔒 PRO Only
+                          </span>
+                        )}
+                      </div>
+                      {customDomainStatus === "ACTIVE" && (
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300">
+                          🟢 Active &amp; Verified
+                        </span>
+                      )}
+                    </div>
+
+                    {userPlan !== "PRO" ? (
+                      <div className="p-3 bg-amber-500/5 border border-amber-500/20 rounded-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+                        <p className="text-[#6D5A2B] leading-relaxed">
+                          Connect your own purchased domain (e.g. <strong className="font-mono">sahalandsahala.com</strong>) to your website.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setProUpgradeModalOpen(true)}
+                          className="px-3.5 py-1.5 bg-[#D4AF37] text-white rounded-xs text-[10px] font-bold uppercase tracking-wider hover:bg-[#B89528] shrink-0"
+                        >
+                          Upgrade to PRO
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="flex flex-col sm:flex-row items-stretch gap-2">
+                          <input
+                            type="text"
+                            value={purchasedDomainInput}
+                            onChange={(e) => setPurchasedDomainInput(e.target.value.toLowerCase().trim())}
+                            placeholder="e.g. sahalandsahala.com or www.sahalandsahala.com"
+                            className="flex-1 bg-white border border-[#E8E2D9] px-3.5 py-2 text-xs rounded-xs font-mono font-medium focus:border-[#D4AF37] outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={handleSaveDomainSettings}
+                            disabled={domainSaving || slugStatus.available === false}
+                            className="px-4 py-2 bg-[#22201E] text-white rounded-xs text-xs font-bold uppercase tracking-wider hover:bg-[#3A3632] disabled:opacity-50"
+                          >
+                            {domainSaving ? "Saving..." : "Save Domain"}
+                          </button>
+                          {purchasedDomainInput && (
+                            <button
+                              type="button"
+                              onClick={handleVerifyDns}
+                              disabled={domainVerifying}
+                              className="px-4 py-2 bg-emerald-700 text-white rounded-xs text-xs font-bold uppercase tracking-wider hover:bg-emerald-800 disabled:opacity-50"
+                            >
+                              {domainVerifying ? "Checking..." : "Verify DNS"}
+                            </button>
+                          )}
+                        </div>
+
+                        {/* DNS Record Setup & Vercel Embed Code Generator */}
+                        {purchasedDomainInput && (
+                          <div className="bg-white p-3 rounded-xs border border-[#E8E2D9] text-xs space-y-2">
+                            <div className="font-bold text-[#3D3A36] uppercase tracking-wider text-[10px]">
+                              DNS Configuration for {purchasedDomainInput}:
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono bg-gray-50 p-2.5 rounded border border-gray-200">
+                              <div>
+                                <span className="text-gray-500 block text-[10px]">CNAME Record (for www):</span>
+                                <strong>www</strong> &rarr; <span className="text-emerald-700 font-bold">cname.vercel-dns.com</span>
+                              </div>
+                              <div>
+                                <span className="text-gray-500 block text-[10px]">A Record (for root @):</span>
+                                <strong>@</strong> &rarr; <span className="text-emerald-700 font-bold">76.76.21.21</span>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between text-[11px] text-gray-500 pt-1 flex-wrap gap-2">
+                              <span>DNS propagation takes between 5 mins to 24 hours.</span>
+                              <button
+                                type="button"
+                                onClick={() => setShowVercelEmbedCode(!showVercelEmbedCode)}
+                                className="text-emerald-700 hover:underline font-bold"
+                              >
+                                {showVercelEmbedCode ? "Hide Vercel / HTML Embed Code" : "⚡ Get Vercel / HTML Embed Code"}
+                              </button>
+                            </div>
+
+                            {/* Vercel / Custom HTML Embed Code Generator */}
+                            {showVercelEmbedCode && (
+                              <div className="mt-2 p-3 bg-gray-900 text-gray-100 rounded text-[11px] space-y-2 font-mono">
+                                <div className="flex items-center justify-between text-gray-300 font-sans text-xs">
+                                  <span className="font-bold text-amber-400">⚡ Full-Bleed Vercel / Standalone HTML Embed Code</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const code = `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>Wedding Invitation</title>\n  <style>body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;}iframe{width:100%;height:100%;border:none;}</style>\n</head>\n<body>\n  <iframe src="${window.location.origin}/invite/${slugInput}" allowfullscreen></iframe>\n</body>\n</html>`;
+                                      navigator.clipboard.writeText(code);
+                                      toast.success("Vercel / HTML Embed Code copied to clipboard!");
+                                    }}
+                                    className="px-2.5 py-1 bg-amber-500 text-black font-bold font-sans rounded text-[10px] hover:bg-amber-400"
+                                  >
+                                    Copy Code
+                                  </button>
+                                </div>
+                                <pre className="overflow-x-auto p-2 bg-black/40 rounded text-[10px] text-emerald-400 leading-relaxed">
+{`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wedding Invitation</title>
+  <style>body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;}iframe{width:100%;height:100%;border:none;}</style>
+</head>
+<body>
+  <iframe src="${typeof window !== "undefined" ? window.location.origin : "https://vivahaluxe.com"}/invite/${slugInput}" allowfullscreen></iframe>
+</body>
+</html>`}
+                                </pre>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <div className="space-y-2">
