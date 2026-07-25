@@ -9,6 +9,9 @@ export interface InvitationData {
   weddingDateDisplay: string;
   venueName: string;
   venueAddress?: string;
+  weatherLocation?: string;
+  weatherLat?: number;
+  weatherLng?: number;
   mapUrl?: string;
   story: string;
   theme: string;

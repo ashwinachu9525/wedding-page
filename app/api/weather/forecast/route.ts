@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { resolveLocationWithAI } from "@/lib/ai-location";
 
 // WMO Weather code to readable description & icon
 const WMO_WEATHER_CODES: Record<number, { label: string; icon: string; advice: string }> = {
@@ -21,102 +22,53 @@ const WMO_WEATHER_CODES: Record<number, { label: string; icon: string; advice: s
   95: { label: "Thunderstorm Expected", icon: "🌩️", advice: "Thunderstorm forecast. All activities moved indoors with full power backup and luxury indoor dining." },
 };
 
-// Common city name aliases (especially renamed Indian cities)
-const CITY_ALIASES: Record<string, string> = {
-  "bangalore": "Bengaluru",
-  "bombay": "Mumbai",
-  "madras": "Chennai",
-  "calcutta": "Kolkata",
-  "gurgaon": "Gurugram",
-  "poona": "Pune",
-  "banares": "Varanasi",
-  "banaras": "Varanasi",
-  "kashi": "Varanasi",
-  "baroda": "Vadodara",
-  "cochin": "Kochi",
-  "trivandrum": "Thiruvananthapuram",
-  "pondicherry": "Puducherry",
-  "gauhati": "Guwahati",
-  "simla": "Shimla",
-};
-
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const venueInput = searchParams.get("venue") || "Bengaluru, India";
     const dateInput = searchParams.get("date") || new Date().toISOString();
 
-    // Clean up city/venue string for geocoding by replacing delimiters
-    const cleanStr = venueInput.replace(/[•|/&-]/g, ",").replace(/\s+/g, " ");
-    const parts = cleanStr.split(",").map(p => p.trim()).filter(p => 
-      p.length > 2 && 
-      !p.toLowerCase().includes("hotel") && 
-      !p.toLowerCase().includes("palace") && 
-      !p.toLowerCase().includes("resort") && 
-      !p.toLowerCase().includes("garden") && 
-      !p.toLowerCase().includes("hall") && 
-      !p.toLowerCase().includes("banquet") && 
-      !p.toLowerCase().includes("partner") &&
-      !p.toLowerCase().includes("heritage")
-    );
-
-    // List of candidate query strings to try in order of likelihood
-    const candidates: string[] = [];
-    if (parts.length > 0) {
-      candidates.push(parts[0]);
-      if (parts.length > 1) candidates.push(parts[1]);
-      if (parts.length > 2) candidates.push(parts[parts.length - 2]);
-    }
-    const rawFirst = venueInput.split(",")[0].trim();
-    if (rawFirst && !candidates.includes(rawFirst)) candidates.push(rawFirst);
-
-    // List of popular destination cities to scan for immediately if embedded inside complex palace/resort names
-    const POPULAR_DESTINATIONS = [
-      "Jaipur", "Udaipur", "Jodhpur", "Jaisalmer", "Goa", "Mumbai", "New Delhi", "Delhi",
-      "Bengaluru", "Bangalore", "Hyderabad", "Chennai", "Kolkata", "Shimla", "Mussoorie",
-      "Rishikesh", "Varanasi", "Agra", "Kochi", "Cochin", "Mysuru", "Mysore", "Mahabaleshwar",
-      "Lonavala", "Ooty", "Munnar", "Alibaug", "Jim Corbett", "Amritsar", "Chandigarh", "Lucknow", "Pune"
-    ];
-
-    const foundDest = POPULAR_DESTINATIONS.find(d => venueInput.toLowerCase().includes(d.toLowerCase()));
-    if (foundDest && !candidates.includes(foundDest)) {
-      candidates.unshift(foundDest); // Put the known city at the very top
-    }
-
-    if (candidates.length === 0) candidates.push("Bengaluru");
+    // 1. Use AI Location Resolver to parse sub-sub places (e.g. "'ARSH' Meruvambai, Kuthuparamba, Kannur")
+    const resolved = await resolveLocationWithAI(venueInput);
 
     let lat = 12.9716; // Default Bengaluru
     let lon = 77.5946;
-    let locationName = "Bengaluru, Karnataka, India";
+    let locationName = resolved.displayName || venueInput;
     let geoFound = false;
 
-    // Try geocoding candidates until we get a valid city match from Open-Meteo
-    for (const cand of candidates) {
-      if (geoFound) break;
-      const lowerCity = cand.toLowerCase().trim();
-      const searchCity = CITY_ALIASES[lowerCity] || cand;
+    // Check if AI provided direct coordinates
+    if (typeof resolved.latitude === "number" && typeof resolved.longitude === "number") {
+      lat = resolved.latitude;
+      lon = resolved.longitude;
+      geoFound = true;
+    }
 
-      try {
-        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(searchCity)}&count=15&language=en`, {
-          next: { revalidate: 3600 },
-        });
-        if (geoRes.ok) {
-          const geoData = await geoRes.json();
-          if (geoData.results && geoData.results.length > 0) {
-            const sortedResults = [...geoData.results].sort((a, b) => (b.population || 0) - (a.population || 0));
-            const lowerVenue = venueInput.toLowerCase();
-            let bestMatch = sortedResults.find(r => r.country && lowerVenue.includes(r.country.toLowerCase()));
-            if (!bestMatch) {
-              bestMatch = sortedResults.find(r => r.country === "India") || sortedResults[0];
+    // 2. If coordinates not provided or for verification, query Open-Meteo geocoding for resolved town/city
+    if (!geoFound) {
+      const searchTerms = [resolved.geocodingQuery, resolved.city, resolved.district, resolved.state].filter(Boolean) as string[];
+      for (const cand of searchTerms) {
+        if (geoFound) break;
+        try {
+          const geoRes = await fetch(
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cand)}&count=10&language=en`,
+            { next: { revalidate: 3600 } }
+          );
+          if (geoRes.ok) {
+            const geoData = await geoRes.json();
+            if (geoData.results && geoData.results.length > 0) {
+              const sortedResults = [...geoData.results].sort((a, b) => (b.population || 0) - (a.population || 0));
+              let bestMatch = sortedResults.find(
+                (r) => r.country && (r.country.toLowerCase() === "india" || venueInput.toLowerCase().includes(r.country.toLowerCase()))
+              ) || sortedResults[0];
+
+              lat = bestMatch.latitude;
+              lon = bestMatch.longitude;
+              geoFound = true;
             }
-            lat = bestMatch.latitude;
-            lon = bestMatch.longitude;
-            locationName = `${bestMatch.name}${bestMatch.admin1 ? `, ${bestMatch.admin1}` : ""}${bestMatch.country ? `, ${bestMatch.country}` : ""}`;
-            geoFound = true;
           }
+        } catch (err) {
+          console.warn("[weather geocoding] error for candidate:", cand, err);
         }
-      } catch (err) {
-        console.warn("[weather geocoding] candidate fetch error:", cand, err);
       }
     }
 
@@ -125,7 +77,7 @@ export async function GET(req: NextRequest) {
     const today = new Date();
     const diffDays = Math.ceil((targetDateObj.getTime() - today.getTime()) / (1000 * 3600 * 24));
 
-    // 2. Fetch Live 16-Day Forecast from Open-Meteo if within range (-5 to +16 days)
+    // 3. Fetch Live 16-Day Forecast from Open-Meteo if within range (-5 to +16 days)
     if (diffDays >= -5 && diffDays <= 16) {
       const weatherRes = await fetch(
         `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode&timezone=auto`,
@@ -142,6 +94,8 @@ export async function GET(req: NextRequest) {
               success: true,
               isLiveForecast: true,
               location: locationName,
+              resolvedByAI: resolved.resolvedByAI,
+              geocodingQuery: resolved.geocodingQuery,
               date: targetDateStr,
               maxTemp: Math.round(weatherData.daily.temperature_2m_max[idx]),
               minTemp: Math.round(weatherData.daily.temperature_2m_min[idx]),
@@ -156,7 +110,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // 3. For future dates outside 16 days, query Open-Meteo Historical Climate Archive for the same calendar day exactly 1 year prior
+    // 4. For future dates outside 16 days, query Open-Meteo Historical Climate Archive for same day 1 year prior
     const prevYear = (targetDateObj.getFullYear() - 1).toString();
     const histDateStr = `${prevYear}-${targetDateStr.substring(5)}`;
     try {
@@ -176,6 +130,8 @@ export async function GET(req: NextRequest) {
             isLiveForecast: false,
             isClimateExpectation: true,
             location: locationName,
+            resolvedByAI: resolved.resolvedByAI,
+            geocodingQuery: resolved.geocodingQuery,
             date: targetDateStr,
             maxTemp: Math.round(histData.daily.temperature_2m_max[0]),
             minTemp: Math.round(histData.daily.temperature_2m_min[0]),
@@ -191,11 +147,11 @@ export async function GET(req: NextRequest) {
       console.warn("[weather archive fetch error]", e);
     }
 
-    // 4. Default fallbacks based on month/season for India
-    const month = targetDateObj.getMonth(); // 0=Jan, 10=Nov
+    // 5. Default fallbacks based on month/season for India
+    const month = targetDateObj.getMonth();
     const isWinter = month === 10 || month === 11 || month === 0 || month === 1;
     const isMonsoon = month >= 5 && month <= 8;
-    
+
     const maxTemp = isWinter ? 27 : isMonsoon ? 28 : 33;
     const minTemp = isWinter ? 16 : isMonsoon ? 21 : 23;
     const rainChance = isMonsoon ? 60 : isWinter ? 12 : 20;
@@ -207,6 +163,8 @@ export async function GET(req: NextRequest) {
       isLiveForecast: false,
       isClimateExpectation: true,
       location: locationName,
+      resolvedByAI: resolved.resolvedByAI,
+      geocodingQuery: resolved.geocodingQuery,
       date: targetDateStr,
       maxTemp,
       minTemp,

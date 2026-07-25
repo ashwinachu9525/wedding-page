@@ -58,6 +58,9 @@ model Invitation {
   weddingDateDisplay String  @default("November 21–22, 2026")
   venueName     String       @default("The Tamarind Tree & The Leela Palace")
   venueAddress  String       @default("Bangalore, Karnataka, India")
+  weatherLocation String?
+  weatherLat    Float?
+  weatherLng    Float?
   mapUrl        String       @default("https://maps.google.com")
   story         String       @default("Two paths crossed under the Bangalore skies, blossoming into a lifelong bond of love, laughter, and heritage.")
   theme         String       @default("alabaster") // alabaster, velvet, emerald, rose, marigold, mysore, crimson, ivory, peacock, lotus, sandalwood, banarasi

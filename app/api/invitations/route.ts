@@ -109,6 +109,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Slug is required" }, { status: 400 });
     }
 
+    // Resolve AI weather location for the venue address
+    let weatherLocation: string | undefined;
+    let weatherLat: number | undefined;
+    let weatherLng: number | undefined;
+
+    const fullVenue = [venueAddress, venueName].filter(Boolean).join(", ");
+    if (fullVenue) {
+      try {
+        const { resolveLocationWithAI } = await import("@/lib/ai-location");
+        const resolved = await resolveLocationWithAI(fullVenue);
+        weatherLocation = resolved.displayName;
+        if (typeof resolved.latitude === "number") weatherLat = resolved.latitude;
+        if (typeof resolved.longitude === "number") weatherLng = resolved.longitude;
+      } catch (locErr) {
+        console.warn("[invitation save] location resolution failed:", locErr);
+      }
+    }
+
     try {
       const prisma = getPrismaClient();
       if (prisma && process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("localhost")) {
@@ -134,6 +152,9 @@ export async function POST(req: Request) {
             weddingDateDisplay,
             venueName,
             venueAddress,
+            weatherLocation,
+            weatherLat,
+            weatherLng,
             mapUrl,
             story,
             theme,
@@ -163,6 +184,9 @@ export async function POST(req: Request) {
             weddingDateDisplay,
             venueName,
             venueAddress: venueAddress || "India",
+            weatherLocation,
+            weatherLat,
+            weatherLng,
             mapUrl: mapUrl || "https://maps.google.com",
             story,
             theme,
@@ -188,7 +212,12 @@ export async function POST(req: Request) {
       console.warn("Prisma save failed, saving to local fallback storage.", dbErr);
     }
 
-    const fallbackSaved = saveOrUpdateInvitation(body);
+    const fallbackSaved = saveOrUpdateInvitation({
+      ...body,
+      weatherLocation,
+      weatherLat,
+      weatherLng,
+    });
     return NextResponse.json(fallbackSaved);
   } catch (err) {
     return NextResponse.json({ error: "Failed to save invitation" }, { status: 500 });

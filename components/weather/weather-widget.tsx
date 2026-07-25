@@ -21,6 +21,7 @@ interface WeatherData {
   advice: string;
   isLiveForecast?: boolean;
   isClimateExpectation?: boolean;
+  resolvedByAI?: boolean;
 }
 
 export function WeatherWidget({
@@ -77,11 +78,16 @@ export function WeatherWidget({
       {/* Top Banner with Location and Outlook Type */}
       <div className="p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-current/10">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <Sparkles className={`w-3.5 h-3.5 ${accentClass}`} />
             <span className={`text-[10px] uppercase tracking-[0.2em] font-bold ${accentClass}`}>
               {weather.isLiveForecast ? "Live 16-Day Satellite Forecast" : "Seasonal Climate Outlook"}
             </span>
+            {weather.resolvedByAI && (
+              <span className="text-[9px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400">
+                ✨ AI Location Resolved
+              </span>
+            )}
           </div>
           <h4 className="font-serif text-xl sm:text-2xl font-light">
             Wedding Day Weather: <span className="font-medium">{weather.location}</span>
