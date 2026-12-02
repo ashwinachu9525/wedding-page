@@ -78,7 +78,7 @@ async function ensureWahaSession(gatewayUrl: string, desiredName: string, existi
     }
 
     // 2. Not found, create it using desiredName (`user-${user.id}`) ONLY, never a UUID
-    const createRes = await fetch(`${gatewayUrl}/api/sessions`, {
+    let createRes = await fetch(`${gatewayUrl}/api/sessions`, {
       method: "POST",
       headers,
       body: JSON.stringify({ 
@@ -92,6 +92,16 @@ async function ensureWahaSession(gatewayUrl: string, desiredName: string, existi
       }),
       cache: "no-store"
     });
+
+    // Fallback: some OpenWA versions reject extra config/webhook fields on POST /api/sessions with 400
+    if (createRes.status === 400) {
+      createRes = await fetch(`${gatewayUrl}/api/sessions`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ name: desiredName }),
+        cache: "no-store"
+      });
+    }
     
     if (createRes.ok) {
       const data = await createRes.json();
