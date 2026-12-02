@@ -152,7 +152,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "WhatsApp integration requires PRO plan" }, { status: 403 });
     }
 
-    const openWaUrl = process.env.OPENWA_SERVER_URL?.replace(/\/$/, "");
+    const openWaUrl = process.env.OPENWA_SERVER_URL?.trim().replace(/\/+$/, "");
     const openWaKey = process.env.OPENWA_API_KEY || null;
 
     if (!openWaUrl) {
@@ -277,7 +277,7 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
-    const openWaUrl = process.env.OPENWA_SERVER_URL?.replace(/\/$/, "");
+    const openWaUrl = process.env.OPENWA_SERVER_URL?.trim().replace(/\/+$/, "");
     const openWaKey = process.env.OPENWA_API_KEY || null;
 
     if (openWaUrl) {

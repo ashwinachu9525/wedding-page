@@ -28,6 +28,11 @@ export function getPrismaClient(): PrismaClient | null {
           ssl: { rejectUnauthorized: false },
           // Set schema via session options
           options: `-c search_path=${schemaName},public`,
+          // Limit connections per serverless function instance to avoid exhausting Aiven/Postgres slots
+          max: 1,
+          idleTimeoutMillis: 5000,
+          connectionTimeoutMillis: 10000,
+          allowExitOnIdle: true,
         });
 
         const adapter = new PrismaPg(pool, { schema: schemaName });

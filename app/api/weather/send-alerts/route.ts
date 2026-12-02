@@ -190,7 +190,7 @@ export async function POST(req: NextRequest) {
       const waText = `🌤️ *VivahaLuxe Weather Update*\n\nNamaste ${invitation.coupleNames} Guests!\nHere is the exact weather outlook for *${invitation.venueName}* on *${forecast.date}*:\n\n${forecast.icon} *${forecast.label}*\n🌡️ High: *${forecast.maxTemp}°C* | Low: *${forecast.minTemp}°C*\n🌧️ Rain Chance: *${forecast.rainChance}%*\n\n👗 *Attire & Travel Advice*:\n_${forecast.advice}_\n\n${customNote ? `*Host Note*: ${customNote}\n\n` : ""}📍 *Celebration Portal & Map*:\n${protocol}://${hostUrl}/invite/${invitation.slug}`;
 
       // Check if OpenWA is configured & connected
-      const openWaUrl = process.env.OPENWA_SERVER_URL?.replace(/\/$/, "");
+      const openWaUrl = process.env.OPENWA_SERVER_URL?.trim().replace(/\/+$/, "");
       const openWaKey = process.env.OPENWA_API_KEY || null;
 
       for (const phoneRec of targetPhones) {
