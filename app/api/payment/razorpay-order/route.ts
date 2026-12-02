@@ -4,9 +4,11 @@ import crypto from "crypto";
 
 export async function POST(req: Request) {
   try {
+    const keyId = (process.env.RAZORPAY_KEY_ID || "").trim();
+    const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
     const razorpay = new Razorpay({
-      key_id: process.env.RAZORPAY_KEY_ID || "",
-      key_secret: process.env.RAZORPAY_KEY_SECRET || "",
+      key_id: keyId,
+      key_secret: keySecret,
     });
     const body = await req.json();
     const { coupleNames, userEmail } = body;
@@ -36,6 +38,7 @@ export async function POST(req: Request) {
       amount: order.amount,
       currency: order.currency,
       receipt: order.receipt,
+      keyId,
     });
   } catch (err: any) {
     console.error("[Razorpay Order Creation Error]:", err?.message || err);

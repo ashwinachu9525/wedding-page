@@ -47,7 +47,7 @@ export function useRazorpay({ coupleNames, userEmail, onSuccess, onFailure }: Us
         return;
       }
 
-      const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || orderData.keyId || "rzp_test_1DP5mmOlF5G5ag";
+      const keyId = orderData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_1DP5mmOlF5G5ag";
 
       // Step 2: Open Razorpay Test/Live Gateway directly
       const options: any = {
