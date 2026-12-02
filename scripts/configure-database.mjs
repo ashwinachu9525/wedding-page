@@ -115,3 +115,15 @@ try {
   console.error('[DB Configure] prisma generate failed:', e.message);
   process.exit(1);
 }
+
+// 4. Automatically push schema to database if DATABASE_URL is configured
+if (process.env.DATABASE_URL) {
+  try {
+    console.log('[DB Configure] Running prisma db push...');
+    execSync('npx prisma db push', { stdio: 'inherit' });
+  } catch (e) {
+    console.warn('[DB Configure] prisma db push failed (skipping):', e.message);
+  }
+} else {
+  console.log('[DB Configure] Skipping prisma db push (DATABASE_URL not set).');
+}
