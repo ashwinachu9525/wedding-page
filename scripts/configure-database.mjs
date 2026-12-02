@@ -6,12 +6,33 @@ import { execSync } from 'child_process';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const VALID_PROVIDERS = new Set(['postgresql', 'sqlite']);
+
+function normalizeProvider(val) {
+  if (!val) return '';
+  const cleaned = val.replace(/['"]/g, '').trim().toLowerCase();
+  if (cleaned === 'postgres') return 'postgresql';
+  return VALID_PROVIDERS.has(cleaned) ? cleaned : '';
+}
+
+function providerFromUrl(dbUrl) {
+  if (!dbUrl) return '';
+  const cleaned = dbUrl.replace(/['"]/g, '').trim();
+  if (cleaned.startsWith('postgres://') || cleaned.startsWith('postgresql://')) {
+    return 'postgresql';
+  }
+  if (cleaned.startsWith('file:') || cleaned.endsWith('.db') || cleaned.startsWith('libsql://')) {
+    return 'sqlite';
+  }
+  return '';
+}
+
 // 1. Determine provider
 let provider = '';
 const args = process.argv.slice(2);
 for (const arg of args) {
   if (arg.startsWith('--provider=')) {
-    provider = arg.split('=')[1];
+    provider = normalizeProvider(arg.split('=')[1]);
   }
 }
 
@@ -19,16 +40,13 @@ for (const arg of args) {
 if (!provider) {
   // 1. Check actual environment variables first (works on Vercel / CI)
   if (process.env.DATABASE_PROVIDER) {
-    provider = process.env.DATABASE_PROVIDER.trim();
-  } else if (process.env.DATABASE_URL) {
-    const dbUrl = process.env.DATABASE_URL.trim();
-    if (dbUrl.startsWith('postgres://') || dbUrl.startsWith('postgresql://')) {
-      provider = 'postgresql';
-    } else if (dbUrl.startsWith('file:') || dbUrl.endsWith('.db')) {
-      provider = 'sqlite';
-    } else if (dbUrl.startsWith('libsql://')) {
-      provider = 'sqlite';
+    provider = normalizeProvider(process.env.DATABASE_PROVIDER);
+    if (!provider) {
+      console.warn(`[DB Configure] Ignoring invalid DATABASE_PROVIDER="${process.env.DATABASE_PROVIDER}".`);
     }
+  }
+  if (!provider && process.env.DATABASE_URL) {
+    provider = providerFromUrl(process.env.DATABASE_URL);
   }
 }
 
@@ -40,20 +58,13 @@ if (!provider) {
 
     const providerLine = envContent.split('\n').find(line => line.startsWith('DATABASE_PROVIDER='));
     if (providerLine) {
-      provider = providerLine.split('=')[1].replace(/['"]/g, '').trim();
+      provider = normalizeProvider(providerLine.split('=').slice(1).join('='));
     }
 
     if (!provider) {
       const dbUrlLine = envContent.split('\n').find(line => line.startsWith('DATABASE_URL='));
       if (dbUrlLine) {
-        const dbUrl = dbUrlLine.split('=').slice(1).join('=').replace(/['"]/g, '').trim();
-        if (dbUrl.startsWith('postgres://') || dbUrl.startsWith('postgresql://')) {
-          provider = 'postgresql';
-        } else if (dbUrl.startsWith('file:') || dbUrl.endsWith('.db')) {
-          provider = 'sqlite';
-        } else if (dbUrl.startsWith('libsql://')) {
-          provider = 'sqlite';
-        }
+        provider = providerFromUrl(dbUrlLine.split('=').slice(1).join('='));
       }
     }
   }
