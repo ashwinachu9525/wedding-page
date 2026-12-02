@@ -198,12 +198,11 @@ export async function POST(req: NextRequest) {
         if (openWaUrl && invitation.user?.whatsappSessionId) {
           try {
             const headers: any = { "Content-Type": "application/json" };
-            if (openWaKey) headers["X-Api-Key"] = openWaKey;
-            const res = await fetch(`${openWaUrl}/api/sendText`, {
+            if (openWaKey) headers["X-API-Key"] = openWaKey.trim();
+            const res = await fetch(`${openWaUrl}/api/sessions/${invitation.user.whatsappSessionId}/messages/send-text`, {
               method: "POST",
               headers,
               body: JSON.stringify({
-                session: invitation.user.whatsappSessionId,
                 chatId: `${phoneRec.phone.replace(/\D/g, "")}@c.us`,
                 text: waText,
               }),
