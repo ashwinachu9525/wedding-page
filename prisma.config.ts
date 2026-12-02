@@ -10,8 +10,9 @@ if (fs.existsSync(envLocalPath)) {
 }
 
 const dbUrl = process.env.DATABASE_URL;
+const isGenerate = process.argv.includes("generate");
 
-if (!dbUrl) {
+if (!dbUrl && !isGenerate) {
   throw new Error(
     "[prisma.config] DATABASE_URL is not set. Please set it in .env.local\n" +
     "Example: DATABASE_URL=\"postgres://user:pass@host:port/dbname?schema=public\""
@@ -21,6 +22,6 @@ if (!dbUrl) {
 export default defineConfig({
   schema: "prisma/schema.prisma",
   datasource: {
-    url: dbUrl,
+    url: dbUrl || "postgresql://placeholder:placeholder@localhost:5432/placeholder",
   },
 });
