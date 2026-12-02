@@ -2,19 +2,34 @@ import { NextResponse } from "next/server";
 import { getPrismaClient } from "../../../../lib/prisma";
 import { OAuth2Client } from "google-auth-library";
 
-const client = new OAuth2Client(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
-
 export async function POST(req: Request) {
   try {
+    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
+    if (!clientId) {
+      console.error("/api/auth/google error: NEXT_PUBLIC_GOOGLE_CLIENT_ID is not set");
+      return NextResponse.json({ error: "Google Client ID is not configured on server" }, { status: 500 });
+    }
+
     const { idToken } = await req.json();
     if (!idToken) return NextResponse.json({ error: "Missing idToken" }, { status: 400 });
 
     // Verify token using Google Auth Library
-    const ticket = await client.verifyIdToken({
-      idToken,
-      audience: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-    });
-    const payload = ticket.getPayload();
+    let payload;
+    try {
+      const client = new OAuth2Client(clientId);
+      const ticket = await client.verifyIdToken({
+        idToken,
+        audience: clientId,
+      });
+      payload = ticket.getPayload();
+    } catch (verifyErr: any) {
+      console.error("/api/auth/google verifyIdToken error:", verifyErr?.message || verifyErr);
+      return NextResponse.json(
+        { error: `Google token verification failed: ${verifyErr?.message || "Invalid token"}` },
+        { status: 401 }
+      );
+    }
+
     if (!payload) return NextResponse.json({ error: "Invalid token payload" }, { status: 400 });
 
     const email = payload.email as string | undefined;
@@ -88,8 +103,11 @@ export async function POST(req: Request) {
     };
 
     return NextResponse.json({ success: true, user: userWithOnboarded, dbSaved: true });
-  } catch (err) {
-    console.error("/api/auth/google error:", err);
-    return NextResponse.json({ error: "Internal server error verifying Google token" }, { status: 500 });
+  } catch (err: any) {
+    console.error("/api/auth/google error:", err?.message || err);
+    return NextResponse.json(
+      { error: `Google sign-in failed: ${err?.code || err?.message || "Internal server error"}` },
+      { status: 500 }
+    );
   }
 }
