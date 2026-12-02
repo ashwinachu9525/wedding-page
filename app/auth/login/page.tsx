@@ -123,17 +123,17 @@ export default function LoginPage() {
       const sessionData = await sessionRes.json();
 
       if (!sessionRes.ok || !sessionData.success) {
-        toast.error("Failed to create session. Please try again.");
+        toast.error(sessionData.error || "Failed to create session. Please try again.");
         return;
       }
 
       const user = sessionData.user;
       if (user?.onboarded) {
         toast.success("Successfully authenticated with Google!");
-        router.push("/admin");
+        window.location.assign("/admin");
       } else {
         toast.success("Google account linked! Complete your one-time celebration setup.");
-        router.push("/admin/onboarding");
+        window.location.assign("/admin/onboarding");
       }
     } catch (err: any) {
       toast.dismiss();
