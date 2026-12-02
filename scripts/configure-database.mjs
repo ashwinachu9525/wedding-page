@@ -102,4 +102,5 @@ try {
   execSync('npx prisma generate', { stdio: 'inherit' });
 } catch (e) {
   console.error('[DB Configure] prisma generate failed:', e.message);
+  process.exit(1);
 }

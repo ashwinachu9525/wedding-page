@@ -7,6 +7,7 @@
     "dev": "NODE_OPTIONS='--max-old-space-size=4096' next dev",
     "prebuild": "node scripts/configure-database.mjs",
     "build": "next build",
+    "postinstall": "prisma generate",
     "start": "next start",
     "lint": "eslint",
     "db:configure": "node scripts/configure-database.mjs",
