@@ -153,7 +153,7 @@ export async function GET(req: NextRequest) {
     }
 
     const openWaUrl = process.env.OPENWA_SERVER_URL?.trim().replace(/\/+$/, "");
-    const openWaKey = process.env.OPENWA_API_KEY || null;
+    const openWaKey = process.env.OPENWA_API_KEY?.trim() || null;
 
     if (!openWaUrl) {
       return NextResponse.json(
@@ -278,7 +278,7 @@ export async function DELETE(req: NextRequest) {
     }
 
     const openWaUrl = process.env.OPENWA_SERVER_URL?.trim().replace(/\/+$/, "");
-    const openWaKey = process.env.OPENWA_API_KEY || null;
+    const openWaKey = process.env.OPENWA_API_KEY?.trim() || null;
 
     if (openWaUrl) {
       const headers = { ...(openWaKey ? { "X-API-Key": openWaKey } : {}) };
