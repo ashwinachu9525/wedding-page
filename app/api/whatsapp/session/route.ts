@@ -38,7 +38,7 @@ async function registerOpenWaWebhook(gatewayUrl: string, sessionId: string, webh
 }
 
 // Resolves or creates a session on WAHA / OpenWA without duplicating sessions
-async function ensureWahaSession(gatewayUrl: string, desiredName: string, existingId: string | null, token: string | null): Promise<string | null> {
+async function ensureWahaSession(gatewayUrl: string, desiredName: string, existingId: string | null, token: string | null): Promise<{ sessionId: string | null; error?: string }> {
   const headers = {
     "Content-Type": "application/json",
     ...(token ? { "X-API-Key": token } : {}),
@@ -69,9 +69,12 @@ async function ensureWahaSession(gatewayUrl: string, desiredName: string, existi
           const id = matched.id || matched.name;
           // Ensure webhooks are registered on existing session using exact OpenAPI schema
           await registerOpenWaWebhook(gatewayUrl, id, webhookUrl, headers);
-          return id;
+          return { sessionId: id };
         }
       }
+    } else if (res.status === 401 || res.status === 403) {
+      const errText = await res.text().catch(() => "");
+      return { sessionId: null, error: `Gateway auth failed (HTTP ${res.status}): ${errText || "Check OPENWA_API_KEY"}` };
     }
 
     // 2. Not found, create it using desiredName (`user-${user.id}`) ONLY, never a UUID
@@ -97,7 +100,7 @@ async function ensureWahaSession(gatewayUrl: string, desiredName: string, existi
       // Ensure webhooks and start immediately after creation
       await registerOpenWaWebhook(gatewayUrl, id, webhookUrl, headers);
       await fetch(`${gatewayUrl}/api/sessions/${id}/start`, { method: "POST", headers, cache: "no-store" }).catch(() => {});
-      return id;
+      return { sessionId: id };
     } else if (createRes.status === 409) {
       // If 409 conflict, session already exists under desiredName, fetch and return
       const checkRes = await fetch(`${gatewayUrl}/api/sessions/${desiredName}`, { method: "GET", headers, cache: "no-store" });
@@ -105,16 +108,19 @@ async function ensureWahaSession(gatewayUrl: string, desiredName: string, existi
         const data = await checkRes.json();
         const id = data?.id || desiredName;
         await registerOpenWaWebhook(gatewayUrl, id, webhookUrl, headers);
-        return id;
+        return { sessionId: id };
       }
+      return { sessionId: null, error: `Conflict lookup returned HTTP ${checkRes.status}` };
     } else {
       const errText = await createRes.text().catch(() => "");
       console.error(`[OpenWA] createRes returned ${createRes.status}: ${errText}`);
+      return { sessionId: null, error: `POST /api/sessions returned HTTP ${createRes.status}: ${errText}` };
     }
-  } catch (e) {
+  } catch (e: any) {
     console.error("ensureWahaSession failed:", e);
+    return { sessionId: null, error: e?.message || String(e) };
   }
-  return null;
+  return { sessionId: null, error: "Unknown gateway error" };
 }
 
 export async function GET(req: NextRequest) {
@@ -163,12 +169,13 @@ export async function GET(req: NextRequest) {
     }
 
     const desiredName = `user-${user.id}`;
-    const sessionId = await ensureWahaSession(openWaUrl, desiredName, user.whatsappSessionId, openWaKey);
+    const { sessionId, error: gatewayError } = await ensureWahaSession(openWaUrl, desiredName, user.whatsappSessionId, openWaKey);
     
     if (!sessionId) {
       return NextResponse.json({ 
         status: "DISCONNECTED", 
-        message: "Failed to initialize session on the WhatsApp Gateway."
+        message: "Failed to initialize session on the WhatsApp Gateway.",
+        gatewayError,
       });
     }
 
