@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
 
           // Construct file access URL
           let fileUrl = "";
-          if (PUBLIC_URL_BASE) {
+          if (PUBLIC_URL_BASE && !PUBLIC_URL_BASE.includes(".r2.cloudflarestorage.com")) {
             const cleanBase = PUBLIC_URL_BASE.trim().replace(/\/$/, "");
             fileUrl = `${cleanBase}/${folder}/${uniqueFileName}`;
           } else if (cleanEndpoint) {
