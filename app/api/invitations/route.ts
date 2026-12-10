@@ -122,6 +122,9 @@ export async function POST(req: Request) {
       splitCoupleNames,
       enableEnvelope,
       envelopeTemplate,
+      enableLoveTouch,
+      loveTouchEmojis,
+      loveTouchIntensity,
       rsvpDeadline,
     } = body;
 
@@ -199,6 +202,9 @@ export async function POST(req: Request) {
             ...(splitCoupleNames !== undefined ? { splitCoupleNames: Boolean(splitCoupleNames) } : {}),
             ...(enableEnvelope !== undefined ? { enableEnvelope: Boolean(enableEnvelope) } : {}),
             ...(envelopeTemplate !== undefined ? { envelopeTemplate } : {}),
+            ...(enableLoveTouch !== undefined ? { enableLoveTouch: Boolean(enableLoveTouch) } : {}),
+            ...(loveTouchEmojis !== undefined ? { loveTouchEmojis: String(loveTouchEmojis || "❤️,💕,✨,🌸") } : {}),
+            ...(loveTouchIntensity !== undefined ? { loveTouchIntensity: String(loveTouchIntensity || "medium") } : {}),
             ...(rsvpDeadline !== undefined ? { rsvpDeadline: rsvpDeadline || null } : {}),
           },
           create: {
@@ -237,6 +243,9 @@ export async function POST(req: Request) {
             splitCoupleNames: Boolean(splitCoupleNames),
             enableEnvelope: enableEnvelope !== undefined ? Boolean(enableEnvelope) : false,
             envelopeTemplate: envelopeTemplate || "classic-gold",
+            enableLoveTouch: Boolean(enableLoveTouch),
+            loveTouchEmojis: loveTouchEmojis ? String(loveTouchEmojis) : "❤️,💕,✨,🌸",
+            loveTouchIntensity: loveTouchIntensity ? String(loveTouchIntensity) : "medium",
             rsvpDeadline: rsvpDeadline || null,
           },
         });

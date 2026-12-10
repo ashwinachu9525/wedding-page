@@ -159,11 +159,16 @@ export function Hero({
       {/* Content Box */}
       {/* Content Box */}
       <div className={`relative z-20 w-[94%] sm:w-full max-w-2xl mx-auto p-5 sm:p-8 md:p-12 text-center animate-fade-in ${
-        themeKey === "hindu_royal" ? "bg-[#2D0A0E]/95 border-[6px] border-double border-[#FF9933] shadow-2xl text-[#FAF8F5]" :
-        themeKey === "arabic_royal" ? "bg-[#061B1C]/95 border-[6px] border-double border-[#E6C280] shadow-2xl text-[#FAF8F5]" :
-        themeKey === "christian_royal" ? "bg-[#FAF9F6]/95 border-[6px] border-double border-[#B0C4DE] shadow-2xl text-[#2B3E50]" :
-        "text-white space-y-6 sm:space-y-8"
-      } rounded-sm relative overflow-hidden`}>
+        themeKey === "hindu_royal" ? "bg-[#2D0A0E]/95 border-[6px] border-double border-[#FF9933] shadow-2xl text-[#FAF8F5] rounded-sm" :
+        themeKey === "arabic_royal" ? "bg-[#061B1C]/95 border-[6px] border-double border-[#E6C280] shadow-2xl text-[#FAF8F5] rounded-sm" :
+        themeKey === "christian_royal" ? "bg-[#FAF9F6]/95 border-[6px] border-double border-[#B0C4DE] shadow-2xl text-[#2B3E50] rounded-sm" :
+        themeKey === "glass_aurora" ? "bg-white/45 backdrop-blur-2xl border border-white/75 shadow-[0_20px_60px_rgba(79,70,229,0.18)] text-[#1E293B] rounded-3xl" :
+        themeKey === "glass_obsidian" ? "bg-[#0B101B]/65 backdrop-blur-2xl border border-[#7DD3FC]/35 shadow-[0_25px_70px_rgba(0,0,0,0.65)] text-[#F1F5F9] rounded-3xl" :
+        themeKey === "romantic_blush" ? "bg-[#FFF5F7]/92 backdrop-blur-md border-2 border-[#E8A0B4]/70 shadow-[0_20px_50px_rgba(192,86,114,0.18)] text-[#4C1D2A] rounded-t-[56px] rounded-b-2xl" :
+        themeKey === "romantic_lavender" ? "bg-[#F7F3FF]/90 backdrop-blur-lg border border-[#C4B5FD]/80 shadow-[0_20px_50px_rgba(124,58,237,0.16)] text-[#2E1A47] rounded-2xl" :
+        themeKey === "champagne_pearl" ? "bg-[#FBF8F1]/94 backdrop-blur-md border border-[#B8B09C] outline outline-1 outline-offset-4 outline-[#B8B09C]/60 shadow-2xl text-[#2C3028] rounded-none" :
+        "text-white space-y-6 sm:space-y-8 rounded-sm"
+      } relative overflow-hidden`}>
 
         {/* Motif decorations inside the card container */}
         {themeKey === "arabic_royal" && (
@@ -235,8 +240,73 @@ export function Hero({
           </>
         )}
 
+        {themeKey === "glass_aurora" && (
+          <>
+            <div className="absolute -top-16 -left-16 w-40 h-40 rounded-full bg-indigo-400/20 blur-2xl pointer-events-none" />
+            <div className="absolute -bottom-16 -right-16 w-40 h-40 rounded-full bg-sky-400/20 blur-2xl pointer-events-none" />
+            <div className="inline-flex items-center gap-2 bg-white/60 backdrop-blur-md px-4 py-1.5 rounded-full border border-indigo-200/80 text-[11px] uppercase tracking-[0.28em] font-semibold text-indigo-700 mb-5 shadow-xs">
+              <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+              <span>Frosted Glass Celebration</span>
+            </div>
+          </>
+        )}
+
+        {themeKey === "glass_obsidian" && (
+          <>
+            <div className="absolute -top-20 right-0 w-44 h-44 rounded-full bg-sky-400/15 blur-3xl pointer-events-none" />
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#7DD3FC]/35 text-[11px] uppercase tracking-[0.3em] font-semibold text-[#7DD3FC] mb-5">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Celestial Noir Union</span>
+            </div>
+          </>
+        )}
+
+        {themeKey === "romantic_blush" && (
+          <>
+            <div className="w-10 h-10 mx-auto mb-3 text-[#C05672]">
+              <svg className="w-full h-full fill-current opacity-85" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
+            </div>
+            <p className="text-[11px] uppercase tracking-[0.3em] text-[#C05672] font-bold mb-2">
+              Forever &amp; Always
+            </p>
+            <p className="text-xs italic opacity-80 max-w-md mx-auto mb-5">
+              &ldquo;Two hearts, one love story — joyfully inviting you to celebrate with us&rdquo;
+            </p>
+          </>
+        )}
+
+        {themeKey === "romantic_lavender" && (
+          <>
+            <div className="inline-flex items-center gap-2 bg-violet-100/80 px-4 py-1.5 rounded-full border border-violet-300 text-[11px] uppercase tracking-[0.28em] font-bold text-[#6D28D9] mb-4">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Written in the Stars</span>
+            </div>
+            <p className="text-xs italic opacity-80 max-w-md mx-auto mb-5">
+              &ldquo;Under twilight skies, two souls begin their forever&rdquo;
+            </p>
+          </>
+        )}
+
+        {themeKey === "champagne_pearl" && (
+          <>
+            <div className="w-28 mx-auto mb-3 text-[#6B7F5E] flex items-center justify-center gap-2">
+              <span className="h-[1px] flex-1 bg-[#6B7F5E]/40" />
+              <svg className="w-5 h-5 fill-none stroke-current" viewBox="0 0 24 24" strokeWidth="1.5">
+                <path d="M12 3c2 3 4 5 4 8a4 4 0 1 1-8 0c0-3 2-5 4-8z" />
+                <path d="M12 15v6M8 21h8" />
+              </svg>
+              <span className="h-[1px] flex-1 bg-[#6B7F5E]/40" />
+            </div>
+            <p className="text-[10px] uppercase tracking-[0.35em] text-[#6B7F5E] font-bold mb-4">
+              A Celebration of Love
+            </p>
+          </>
+        )}
+
         {/* Regular Top Tag (for non-cultural modern layouts) */}
-        {!["hindu_royal", "arabic_royal", "christian_royal"].includes(themeKey) && (
+        {!["hindu_royal", "arabic_royal", "christian_royal", "glass_aurora", "glass_obsidian", "romantic_blush", "romantic_lavender", "champagne_pearl"].includes(themeKey) && (
           <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/20 text-xs uppercase tracking-[0.3em] font-medium mb-6">
             <Sparkles className={`w-3.5 h-3.5 ${accentClass}`} />
             <span>The Royal Union</span>

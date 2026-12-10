@@ -35,6 +35,9 @@ export interface InvitationData {
   splitCoupleNames?: boolean;
   enableEnvelope?: boolean;
   envelopeTemplate?: string;
+  enableLoveTouch?: boolean;
+  loveTouchEmojis?: string;
+  loveTouchIntensity?: string;
   rsvpDeadline?: string;
   customDomain?: string;
   customDomainStatus?: "PENDING" | "ACTIVE" | "ERROR";
@@ -242,6 +245,9 @@ export function saveOrUpdateInvitation(data: Partial<InvitationData> & { slug: s
       splitCoupleNames: Boolean(data.splitCoupleNames),
       enableEnvelope: Boolean(data.enableEnvelope),
       envelopeTemplate: data.envelopeTemplate || "classic-gold",
+      enableLoveTouch: Boolean(data.enableLoveTouch),
+      loveTouchEmojis: data.loveTouchEmojis || "❤️,💕,✨,🌸",
+      loveTouchIntensity: data.loveTouchIntensity || "medium",
       rsvpDeadline: data.rsvpDeadline || undefined,
       customDomain: data.customDomain || undefined,
       customDomainStatus: data.customDomainStatus || "PENDING",

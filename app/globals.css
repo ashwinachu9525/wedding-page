@@ -145,3 +145,30 @@ body.pwa-standalone header {
 body.pwa-standalone .fixed.bottom-0 {
   padding-bottom: max(env(safe-area-inset-bottom), 1rem) !important;
 }
+
+/* ── LOVE TOUCH EFFECTS PARTICLE ANIMATION ─────────────────────────────────── */
+@keyframes love-touch-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--lt-dx, 0px) * 0.35), calc(-50% + var(--lt-dy, -40px) * 0.25)) scale(var(--lt-scale, 1.1)) rotate(calc(var(--lt-rot, 15deg) * 0.4));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--lt-dx, 0px)), calc(-50% + var(--lt-dy, -80px))) scale(0.6) rotate(var(--lt-rot, 25deg));
+  }
+}
+
+.love-touch-particle {
+  position: fixed;
+  font-size: 1.4rem;
+  line-height: 1;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation-name: love-touch-pop;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: forwards;
+}

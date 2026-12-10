@@ -83,6 +83,9 @@ model Invitation {
   splitCoupleNames     Boolean          @default(false)
   enableEnvelope       Boolean          @default(false)
   envelopeTemplate     String           @default("classic-gold")
+  enableLoveTouch      Boolean          @default(false)
+  loveTouchEmojis      String           @default("❤️,💕,✨,🌸")
+  loveTouchIntensity   String           @default("medium")
   rsvpDeadline         String?          // Optional RSVP cutoff/end date (ISO string e.g. 2026-10-31T23:59:59)
   customDomain         String?          @unique // External purchased domain e.g. sahalandsahala.com
   customDomainStatus   String           @default("PENDING") // PENDING, ACTIVE, ERROR

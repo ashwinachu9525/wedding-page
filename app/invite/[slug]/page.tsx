@@ -18,6 +18,7 @@ import { GiftRegistryModal } from "@/components/registry/gift-registry-modal";
 import { WeddingJsonLd } from "@/components/seo/json-ld";
 import AdBanner from "@/components/AdBanner";
 import { Envelope, EnvelopeTemplate } from "@/components/envelope/Envelope";
+import { LoveTouchEffects } from "@/components/effects/love-touch-effects";
 
 type ThemeKey =
   | "alabaster"
@@ -122,6 +123,9 @@ function InviteLandingContent() {
   const urlSplitCoupleNames = searchParams ? searchParams.get("splitCoupleNames") : null;
   const urlEnableEnvelope = searchParams ? searchParams.get("envelope") : null;
   const urlEnvelopeTemplate = searchParams ? searchParams.get("envelopeTemplate") : null;
+  const urlEnableLoveTouch = searchParams ? searchParams.get("enableLoveTouch") : null;
+  const urlLoveTouchEmojis = searchParams ? searchParams.get("loveTouchEmojis") : null;
+  const urlLoveTouchIntensity = searchParams ? searchParams.get("loveTouchIntensity") : null;
 
   const slug = (params?.slug as string) || "rahul-priya-2026";
   const [invite, setInvite] = useState<InvitationData | null>(null);
@@ -233,6 +237,18 @@ function InviteLandingContent() {
     ? Number(urlLineageFontSize)
     : (typeof invite.lineageFontSize === "number" ? invite.lineageFontSize : 14);
 
+  const effectiveEnableLoveTouch = urlEnableLoveTouch !== null
+    ? urlEnableLoveTouch === "true"
+    : Boolean(invite.enableLoveTouch);
+
+  const effectiveLoveTouchEmojis = urlLoveTouchEmojis !== null
+    ? urlLoveTouchEmojis
+    : (invite.loveTouchEmojis || "❤️,💕,✨,🌸");
+
+  const effectiveLoveTouchIntensity = urlLoveTouchIntensity !== null
+    ? urlLoveTouchIntensity
+    : (invite.loveTouchIntensity || "medium");
+
   const effectiveSplitCoupleNames = urlSplitCoupleNames !== null
     ? urlSplitCoupleNames === "true"
     : Boolean(invite.splitCoupleNames);
@@ -302,6 +318,13 @@ function InviteLandingContent() {
         style={fontStyles}
         data-heading-type={fontPairing.headingType || "serif"}
       >
+      {/* Interactive Love Touch Effects */}
+      <LoveTouchEffects
+        enabled={effectiveEnableLoveTouch}
+        emojis={effectiveLoveTouchEmojis}
+        intensity={effectiveLoveTouchIntensity}
+      />
+
       {/* SEO Structured Data */}
       <WeddingJsonLd
         coupleNames={invite.coupleNames}

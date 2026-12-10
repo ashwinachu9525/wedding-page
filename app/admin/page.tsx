@@ -255,6 +255,9 @@ export default function AdminPage() {
   const [weatherLocation, setWeatherLocation] = useState<string>("");
   const [enableEnvelope, setEnableEnvelope] = useState<boolean>(false);
   const [envelopeTemplate, setEnvelopeTemplate] = useState<EnvelopeTemplate>("classic-gold");
+  const [enableLoveTouch, setEnableLoveTouch] = useState<boolean>(false);
+  const [loveTouchEmojis, setLoveTouchEmojis] = useState<string>("❤️,💕,✨,🌸");
+  const [loveTouchIntensity, setLoveTouchIntensity] = useState<string>("medium");
   const [rsvpDeadline, setRsvpDeadline] = useState("");
   const [razorpayKeyId, setRazorpayKeyId] = useState("rzp_test_1DP5mmOlF5G5ag");
   const [upiVpa, setUpiVpa] = useState("rahul.priya2026@okaxis");
@@ -493,6 +496,9 @@ export default function AdminPage() {
             setWeatherLocation(inv.weatherLocation || "");
             setEnableEnvelope(Boolean(inv.enableEnvelope));
             setEnvelopeTemplate((inv.envelopeTemplate as EnvelopeTemplate) || "classic-gold");
+            setEnableLoveTouch(Boolean(inv.enableLoveTouch));
+            setLoveTouchEmojis(inv.loveTouchEmojis || "❤️,💕,✨,🌸");
+            setLoveTouchIntensity(inv.loveTouchIntensity || "medium");
             setRsvpDeadline(inv.rsvpDeadline ? inv.rsvpDeadline.substring(0, 16) : "");
             setRazorpayKeyId(inv.razorpayKeyId || "rzp_test_1DP5mmOlF5G5ag");
             setUpiVpa(inv.upiVpa || "rahul.priya2026@okaxis");
@@ -1121,6 +1127,9 @@ export default function AdminPage() {
       setWeatherLocation(inv.weatherLocation || "");
       setEnableEnvelope(Boolean(inv.enableEnvelope));
       setEnvelopeTemplate((inv.envelopeTemplate as EnvelopeTemplate) || "classic-gold");
+      setEnableLoveTouch(Boolean(inv.enableLoveTouch));
+      setLoveTouchEmojis(inv.loveTouchEmojis || "❤️,💕,✨,🌸");
+      setLoveTouchIntensity(inv.loveTouchIntensity || "medium");
       setStory(inv.story);
       // Hydrate structured story editor from preset
       const parsedPresetStory = parseStory(inv.story);
@@ -1410,6 +1419,9 @@ export default function AdminPage() {
       weatherLocation,
       enableEnvelope,
       envelopeTemplate,
+      enableLoveTouch,
+      loveTouchEmojis,
+      loveTouchIntensity,
       rsvpDeadline: rsvpDeadline || null,
       razorpayKeyId,
       upiVpa,
@@ -2657,6 +2669,85 @@ export default function AdminPage() {
                   )}
                 </div>
 
+                {/* Love Touch Effects Configuration UI */}
+                <div className="p-4 bg-[#F6F3EE] rounded-sm border border-[#E4DDD3] space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#3D3A36]">
+                        Love Touch Effects ✨
+                      </label>
+                      <p className="text-[11px] text-[#7A746E] mt-0.5">
+                        Guests see floating emoji poppers when touching, clicking, or dragging on the invitation (pauses during scroll).
+                      </p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={enableLoveTouch}
+                        onChange={(e) => setEnableLoveTouch(e.target.checked)}
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-[#D1C9BE] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2F2C28]"></div>
+                    </label>
+                  </div>
+
+                  {enableLoveTouch && (
+                    <div className="space-y-3 pt-1">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#55514C] mb-1.5">
+                          Emoji Style Presets &amp; Custom Emojis
+                        </label>
+                        <div className="flex flex-wrap gap-1.5 mb-2">
+                          {[
+                            { label: "Love ❤️💕✨🌸", value: "❤️,💕,✨,🌸" },
+                            { label: "Royal 🥂✨👑💐", value: "🥂,✨,👑,💐" },
+                            { label: "Magic 💖🥰🌟🦋", value: "💖,🥰,🌟,🦋" },
+                            { label: "Floral 🌹🌺🌷💮", value: "🌹,🌺,🌷,💮" },
+                          ].map((preset) => (
+                            <button
+                              key={preset.value}
+                              type="button"
+                              onClick={() => setLoveTouchEmojis(preset.value)}
+                              className={`px-2.5 py-1 text-[11px] rounded-xs border transition-colors ${
+                                loveTouchEmojis === preset.value
+                                  ? "bg-[#2F2C28] text-white border-[#2F2C28]"
+                                  : "bg-white text-[#3D3A36] border-[#DCD5CB] hover:bg-[#FAF8F5]"
+                              }`}
+                            >
+                              {preset.label}
+                            </button>
+                          ))}
+                        </div>
+                        <input
+                          type="text"
+                          value={loveTouchEmojis}
+                          onChange={(e) => setLoveTouchEmojis(e.target.value)}
+                          placeholder="❤️,💕,✨,🌸"
+                          className="w-full bg-white border border-[#DCD5CB] px-3 py-2 text-xs rounded-xs"
+                        />
+                        <p className="text-[10px] text-[#888178] mt-1">
+                          Separate emojis with commas or spaces.
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#55514C] mb-1">
+                          Animation Intensity
+                        </label>
+                        <select
+                          value={loveTouchIntensity}
+                          onChange={(e) => setLoveTouchIntensity(e.target.value)}
+                          className="w-full bg-white border border-[#DCD5CB] px-3 py-2 text-xs rounded-xs font-medium"
+                        >
+                          <option value="gentle">Gentle (Subtle &amp; Minimal)</option>
+                          <option value="medium">Medium (Balanced Romance)</option>
+                          <option value="celebration">Celebration (Rich Popper Burst)</option>
+                        </select>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <div className="space-y-4 bg-[#FAF8F5] p-4 rounded-xs border border-[#E8E2D9]">
                   <div className="flex items-center gap-2">
                     <BookOpen className="w-4 h-4 text-[#9E8B73]" />
@@ -3124,7 +3215,7 @@ export default function AdminPage() {
                   Live Website Preview ({currentThemeObj.name})
                 </span>
                 <Link
-                  href={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&enableWeather=${enableWeather}&weatherLocation=${encodeURIComponent(weatherLocation || "")}&brideLineageTitle=${encodeURIComponent(brideLineageTitle || "")}&groomLineageTitle=${encodeURIComponent(groomLineageTitle || "")}&lineageFontSize=${lineageFontSize}&splitCoupleNames=${splitCoupleNames}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}`}
+                  href={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&enableWeather=${enableWeather}&weatherLocation=${encodeURIComponent(weatherLocation || "")}&brideLineageTitle=${encodeURIComponent(brideLineageTitle || "")}&groomLineageTitle=${encodeURIComponent(groomLineageTitle || "")}&lineageFontSize=${lineageFontSize}&splitCoupleNames=${splitCoupleNames}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}&enableLoveTouch=${enableLoveTouch}&loveTouchEmojis=${encodeURIComponent(loveTouchEmojis || "")}&loveTouchIntensity=${loveTouchIntensity}`}
                   target="_blank"
                   className="text-xs text-emerald-700 font-semibold hover:underline inline-flex items-center gap-1"
                 >
@@ -3134,10 +3225,10 @@ export default function AdminPage() {
               </div>
               <div className="flex-1 bg-gray-100 relative">
                 <iframe
-                  src={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&enableWeather=${enableWeather}&weatherLocation=${encodeURIComponent(weatherLocation || "")}&brideLineageTitle=${encodeURIComponent(brideLineageTitle || "")}&groomLineageTitle=${encodeURIComponent(groomLineageTitle || "")}&lineageFontSize=${lineageFontSize}&splitCoupleNames=${splitCoupleNames}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}`}
+                  src={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&enableWeather=${enableWeather}&weatherLocation=${encodeURIComponent(weatherLocation || "")}&brideLineageTitle=${encodeURIComponent(brideLineageTitle || "")}&groomLineageTitle=${encodeURIComponent(groomLineageTitle || "")}&lineageFontSize=${lineageFontSize}&splitCoupleNames=${splitCoupleNames}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}&enableLoveTouch=${enableLoveTouch}&loveTouchEmojis=${encodeURIComponent(loveTouchEmojis || "")}&loveTouchIntensity=${loveTouchIntensity}`}
                   className="w-full h-full border-none"
                   title="Live Landing Page Preview"
-                  key={`${slugInput}-${inviteTheme}-${inviteFontStyle}-${enableAccommodations}-${enableWeather}-${lineageFontSize}-${splitCoupleNames}-${previewKey}`}
+                  key={`${slugInput}-${inviteTheme}-${inviteFontStyle}-${enableAccommodations}-${enableWeather}-${lineageFontSize}-${enableLoveTouch}-${loveTouchIntensity}-${splitCoupleNames}-${previewKey}`}
                 />
               </div>
             </div>
