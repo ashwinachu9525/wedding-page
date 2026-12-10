@@ -72,10 +72,10 @@ export function LoveTouchEffects({
     });
     instanceRef.current = myConfetti;
 
-    // Pre-build crisp vector text shapes for the selected emojis
+    // Pre-build high-DPI crisp shapes for the selected emojis
     const emojiShapes = emojiList.map((text) =>
       typeof confetti.shapeFromText === "function"
-        ? confetti.shapeFromText({ text, scalar: 1.6 })
+        ? confetti.shapeFromText({ text, scalar: 2.6 })
         : ("circle" as const)
     );
 
@@ -93,32 +93,33 @@ export function LoveTouchEffects({
 
       const count = isInitialTap ? cfg.tapCount : cfg.moveCount;
 
-      // Crisp luxury confetti + chosen emoji shapes
+      // Crisp vector confetti + stars
       myConfetti({
         particleCount: Math.max(1, Math.round(count * 0.65)),
         spread: cfg.spread,
         startVelocity: isInitialTap ? cfg.startVelocity : cfg.startVelocity * 0.55,
         origin,
         colors: LUXURY_COLORS,
-        ticks: 115,
+        shapes: ["circle", "square", "star"],
+        ticks: 130,
         gravity: 0.78,
         decay: 0.92,
-        scalar: 0.85,
+        scalar: 0.95,
         disableForReducedMotion: true,
       });
 
+      // High-DPI emoji shapes
       if (emojiShapes.length > 0) {
         myConfetti({
           particleCount: Math.max(1, Math.round(count * 0.35)),
           spread: cfg.spread * 0.9,
-          startVelocity: isInitialTap ? cfg.startVelocity * 0.9 : cfg.startVelocity * 0.5,
+          startVelocity: isInitialTap ? cfg.startVelocity * 0.92 : cfg.startVelocity * 0.5,
           origin,
           shapes: emojiShapes,
-          ticks: 110,
-          gravity: 0.65,
+          ticks: 120,
+          gravity: 0.68,
           decay: 0.93,
-          scalar: 1.15,
-          flat: true,
+          scalar: 1.4,
           disableForReducedMotion: true,
         });
       }
