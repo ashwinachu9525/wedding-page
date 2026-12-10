@@ -95,7 +95,12 @@ type ThemeKey =
   | "banarasi"
   | "hindu_royal"
   | "arabic_royal"
-  | "christian_royal";
+  | "christian_royal"
+  | "glass_aurora"
+  | "glass_obsidian"
+  | "romantic_blush"
+  | "romantic_lavender"
+  | "champagne_pearl";
 
 const INVITE_THEMES: { key: ThemeKey; name: string; bgClass: string; textClass: string; borderClass: string }[] = [
   { key: "alabaster", name: "Alabaster Cream", bgClass: "bg-[#FAF8F5]", textClass: "text-[#22201E]", borderClass: "border-[#C4B7A6]" },
@@ -113,6 +118,11 @@ const INVITE_THEMES: { key: ThemeKey; name: string; bgClass: string; textClass: 
   { key: "hindu_royal", name: "🕉️ Hindu Royal Saffron", bgClass: "bg-[#2D0A0E]", textClass: "text-[#FAF8F5]", borderClass: "border-[#FF9933]" },
   { key: "arabic_royal", name: "🌙 Arabic Royal Sapphire", bgClass: "bg-[#061B1C]", textClass: "text-[#FAF8F5]", borderClass: "border-[#E6C280]" },
   { key: "christian_royal", name: "🕊️ Christian Royal White", bgClass: "bg-[#FAF9F6]", textClass: "text-[#2B3E50]", borderClass: "border-[#B0C4DE]" },
+  { key: "glass_aurora", name: "✨ Frosted Glass Aurora", bgClass: "bg-gradient-to-br from-[#F4F7FB] to-[#E6EEF8]", textClass: "text-[#1E293B]", borderClass: "border-[#93C5FD]" },
+  { key: "glass_obsidian", name: "🪟 Obsidian Glass Noir", bgClass: "bg-gradient-to-br from-[#0B101B] to-[#172136]", textClass: "text-[#F1F5F9]", borderClass: "border-[#7DD3FC]" },
+  { key: "romantic_blush", name: "🌹 Romantic Blush & Gold", bgClass: "bg-gradient-to-b from-[#FFF5F7] to-[#FCE8EE]", textClass: "text-[#4C1D2A]", borderClass: "border-[#E8A0B4]" },
+  { key: "romantic_lavender", name: "💜 Enchanted Lavender Mist", bgClass: "bg-gradient-to-br from-[#F7F3FF] to-[#EAE2FA]", textClass: "text-[#2E1A47]", borderClass: "border-[#C4B5FD]" },
+  { key: "champagne_pearl", name: "🥂 Champagne Pearl & Sage", bgClass: "bg-gradient-to-b from-[#FBF8F1] to-[#EFE7D6]", textClass: "text-[#2C3028]", borderClass: "border-[#B8B09C]" },
 ];
 
 const BUILTIN_MUSIC_TRACKS = [

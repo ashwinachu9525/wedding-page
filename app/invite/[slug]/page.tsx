@@ -34,7 +34,12 @@ type ThemeKey =
   | "banarasi"
   | "hindu_royal"
   | "arabic_royal"
-  | "christian_royal";
+  | "christian_royal"
+  | "glass_aurora"
+  | "glass_obsidian"
+  | "romantic_blush"
+  | "romantic_lavender"
+  | "champagne_pearl";
 
 const THEME_STYLES: Record<
   ThemeKey,
@@ -69,6 +74,36 @@ const THEME_STYLES: Record<
     text: "text-[#2B3E50]",
     accent: "text-[#B0C4DE]",
     buttonBg: "bg-[#2B3E50] text-[#FAF9F6] hover:bg-[#3D5A75] font-bold"
+  },
+  glass_aurora: {
+    bg: "bg-gradient-to-br from-[#F4F7FB] via-[#EDF2F7] to-[#E6EEF8] backdrop-blur-xl",
+    text: "text-[#1E293B]",
+    accent: "text-[#4F46E5]",
+    buttonBg: "bg-white/70 backdrop-blur-md border border-slate-300/80 text-[#1E293B] hover:bg-white shadow-sm"
+  },
+  glass_obsidian: {
+    bg: "bg-gradient-to-br from-[#0B101B] via-[#131B2E] to-[#0E1626] backdrop-blur-xl",
+    text: "text-[#F1F5F9]",
+    accent: "text-[#7DD3FC]",
+    buttonBg: "bg-white/15 backdrop-blur-md border border-white/25 text-white hover:bg-white/25"
+  },
+  romantic_blush: {
+    bg: "bg-gradient-to-b from-[#FFF5F7] via-[#FDF0F3] to-[#FAF0F2]",
+    text: "text-[#4C1D2A]",
+    accent: "text-[#C05672]",
+    buttonBg: "bg-[#C05672] text-white hover:bg-[#A8435E]"
+  },
+  romantic_lavender: {
+    bg: "bg-gradient-to-br from-[#F7F3FF] via-[#F2ECFE] to-[#EAE2FA]",
+    text: "text-[#2E1A47]",
+    accent: "text-[#7C3AED]",
+    buttonBg: "bg-[#6D28D9] text-white hover:bg-[#5B21B6]"
+  },
+  champagne_pearl: {
+    bg: "bg-gradient-to-b from-[#FBF8F1] to-[#F3EDE0]",
+    text: "text-[#2C3028]",
+    accent: "text-[#6B7F5E]",
+    buttonBg: "bg-[#2C3028] text-[#FBF8F1] hover:bg-[#3F453A]"
   },
 };
 
