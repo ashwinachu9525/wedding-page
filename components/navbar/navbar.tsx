@@ -10,7 +10,6 @@ import { toast } from "sonner";
 import { formatHeadingText } from "@/lib/fonts";
 import { CoupleNameDisplay } from "@/components/couple-name/couple-name";
 import { getPlayableMediaUrl } from "@/lib/utils";
-import { PwaInstallButton } from "@/components/pwa/pwa-install-button";
 
 interface NavbarProps {
   names?: string;
@@ -217,8 +216,6 @@ export function Navbar({
             <span className="hidden md:inline">{copied ? "Copied!" : "Share"}</span>
           </button>
 
-          <PwaInstallButton variant="outline" size="sm" label="Install App" className="hidden lg:inline-flex rounded-full border-current/25 opacity-85 hover:opacity-100" />
-
           {/* ── RSVP Button ── */}
           <button
             onClick={onOpenRSVP}
@@ -261,10 +258,6 @@ export function Navbar({
           >
             <Share2 className="w-4 h-4 text-[#D4AF37]" /> Share This Invite
           </button>
-
-          <div className="pt-3 border-t border-white/10">
-            <PwaInstallButton variant="primary" size="md" label="📲 Install Celebration App" className="w-full justify-center" />
-          </div>
         </div>
       )}
     </header>

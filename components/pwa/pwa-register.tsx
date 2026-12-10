@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Download, X, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { PwaIosModal } from "./pwa-ios-modal";
 
 export function PwaRegister() {
+  const pathname = usePathname();
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showInstallBanner, setShowInstallBanner] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
@@ -99,7 +101,7 @@ export function PwaRegister() {
     }
   };
 
-  if (!showInstallBanner || isStandalone) return null;
+  if (!showInstallBanner || isStandalone || pathname?.startsWith("/invite")) return null;
 
   return (
     <>

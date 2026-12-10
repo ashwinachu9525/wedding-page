@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { getInvitationBySlug, InvitationData } from "@/lib/mock-storage";
-import { Sparkles, ArrowLeft, MessageCircle, Gift } from "lucide-react";
+import { Sparkles, MessageCircle, Gift } from "lucide-react";
 import { getFontPairingById } from "@/lib/fonts";
 
 import { Navbar } from "@/components/navbar/navbar";
@@ -18,7 +18,6 @@ import { GiftRegistryModal } from "@/components/registry/gift-registry-modal";
 import { WeddingJsonLd } from "@/components/seo/json-ld";
 import AdBanner from "@/components/AdBanner";
 import { Envelope, EnvelopeTemplate } from "@/components/envelope/Envelope";
-import { PwaInstallButton } from "@/components/pwa/pwa-install-button";
 
 type ThemeKey =
   | "alabaster"
@@ -277,15 +276,6 @@ function InviteLandingContent() {
         story={invite.story}
       />
 
-      {/* Floating Back to Hub Banner */}
-      <div className="bg-black/90 text-white text-[11px] uppercase tracking-widest py-2 px-4 flex items-center justify-between z-50 relative border-b border-white/10">
-        <Link href="/" className="hover:underline flex items-center gap-1 opacity-80 hover:opacity-100">
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>VivahaLuxe Hub</span>
-        </Link>
-        <span className="opacity-60 text-[10px]">Celebration Invitation</span>
-      </div>
-
       {/* Personalized Greeting Card Block */}
       {guest && (
         <div className={`w-full py-4 sm:py-6 text-center flex flex-col items-center justify-center border-b border-current/10 px-4 ${
@@ -391,11 +381,6 @@ function InviteLandingContent() {
           </div>
         </section>
       )}
-
-      {/* PWA Offline Installation Guide Card */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-8 py-8">
-        <PwaInstallButton variant="card" appName={`${invite.coupleNames}`} label="Install Celebration App" />
-      </section>
 
       {/* Free Plan Advertisement Banner — hidden for PRO accounts and demo users */}
       {!invite.isProUser && (invite as any).user?.email !== "demo@vivahaluxe.com" && !["rahul-priya-2026", "rahul-anjali", "arjun-meera-2026", "david-sarah-2026"].includes(invite.slug) && (
