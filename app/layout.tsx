@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
 const ADSENSE_PUBLISHER_ID = process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID || "";
 
 export const viewport: Viewport = {
-  themeColor: "#D4AF37",
+  themeColor: "#FAF8F5",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "VivahaLuxe",
   },
   formatDetection: {
@@ -90,7 +90,7 @@ export default function RootLayout({
           />
         )}
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-[#FAF8F5] text-[#22201E]">
         <PwaOfflineBanner />
         <GlobalMaintenanceBanner />
         {children}
