@@ -23,6 +23,8 @@ interface EventSectionProps {
   buttonClass?: string;
   enableAccommodations?: boolean;
   accommodationsTitle?: string;
+  enableWeather?: boolean;
+  weatherLocation?: string;
 }
 
 /**
@@ -74,6 +76,8 @@ export function EventSection({
   buttonClass = "bg-[#22201E] text-white hover:bg-[#3A3632]",
   enableAccommodations = true,
   accommodationsTitle,
+  enableWeather = true,
+  weatherLocation,
 }: EventSectionProps) {
   const [mapExpanded, setMapExpanded] = useState(false);
 
@@ -141,7 +145,6 @@ export function EventSection({
             <Sparkles className={`w-4 h-4 ${accentClass}`} />
           </div>
           <h2 className="font-serif text-3xl sm:text-5xl uppercase tracking-wide">Celebration Itinerary</h2>
-          <p className="text-xs uppercase tracking-widest opacity-70">Featuring 1-Click Calendar Sync &amp; Venue Directions</p>
         </div>
 
         {/* Events Grid — only when events exist */}
@@ -186,11 +189,13 @@ export function EventSection({
         {/* Accommodations & Directions Guide — only when venue info exists */}
         {hasVenue && (
           <div className="space-y-6">
-            <WeatherWidget
-              venueName={venueAddress ? `${venueAddress}, ${venueName}` : venueName || "Bengaluru, India"}
-              weddingDate={weddingDate}
-              accentClass={accentClass}
-            />
+            {enableWeather !== false && (
+              <WeatherWidget
+                venueName={weatherLocation?.trim() || (venueAddress ? `${venueAddress}, ${venueName}` : venueName || "Bengaluru, India")}
+                weddingDate={weddingDate}
+                accentClass={accentClass}
+              />
+            )}
             <div className="rounded-sm bg-current/5 border border-current/15 overflow-hidden">
               {/* Venue Info Header */}
               <div className="p-5 sm:p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8 text-center md:text-left w-full">

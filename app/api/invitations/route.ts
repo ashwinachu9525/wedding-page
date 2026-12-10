@@ -114,6 +114,11 @@ export async function POST(req: Request) {
       galleryJson,
       enableAccommodations,
       accommodationsTitle,
+      enableWeather,
+      weatherLocation: bodyWeatherLocation,
+      brideLineageTitle,
+      groomLineageTitle,
+      lineageFontSize,
       splitCoupleNames,
       enableEnvelope,
       envelopeTemplate,
@@ -125,16 +130,18 @@ export async function POST(req: Request) {
     }
 
     // Resolve AI weather location for the venue address
-    let weatherLocation: string | undefined;
+    let weatherLocation: string | undefined = typeof bodyWeatherLocation === "string" && bodyWeatherLocation.trim()
+      ? bodyWeatherLocation.trim()
+      : undefined;
     let weatherLat: number | undefined;
     let weatherLng: number | undefined;
 
-    const fullVenue = [venueAddress, venueName].filter(Boolean).join(", ");
+    const fullVenue = weatherLocation || [venueAddress, venueName].filter(Boolean).join(", ");
     if (fullVenue) {
       try {
         const { resolveLocationWithAI } = await import("@/lib/ai-location");
         const resolved = await resolveLocationWithAI(fullVenue);
-        weatherLocation = resolved.displayName;
+        if (!weatherLocation) weatherLocation = resolved.displayName;
         if (typeof resolved.latitude === "number") weatherLat = resolved.latitude;
         if (typeof resolved.longitude === "number") weatherLng = resolved.longitude;
       } catch (locErr) {
@@ -183,6 +190,12 @@ export async function POST(req: Request) {
             galleryJson,
             ...(enableAccommodations !== undefined ? { enableAccommodations: Boolean(enableAccommodations) } : {}),
             ...(accommodationsTitle !== undefined ? { accommodationsTitle } : {}),
+            ...(enableWeather !== undefined ? { enableWeather: Boolean(enableWeather) } : {}),
+            ...(brideLineageTitle !== undefined ? { brideLineageTitle } : {}),
+            ...(groomLineageTitle !== undefined ? { groomLineageTitle } : {}),
+            ...(lineageFontSize !== undefined && Number.isFinite(Number(lineageFontSize))
+              ? { lineageFontSize: Math.min(40, Math.max(10, Math.round(Number(lineageFontSize)))) }
+              : {}),
             ...(splitCoupleNames !== undefined ? { splitCoupleNames: Boolean(splitCoupleNames) } : {}),
             ...(enableEnvelope !== undefined ? { enableEnvelope: Boolean(enableEnvelope) } : {}),
             ...(envelopeTemplate !== undefined ? { envelopeTemplate } : {}),
@@ -215,6 +228,12 @@ export async function POST(req: Request) {
             galleryJson,
             enableAccommodations: enableAccommodations !== undefined ? Boolean(enableAccommodations) : true,
             accommodationsTitle: accommodationsTitle || "Accommodations & Venue Directions",
+            enableWeather: enableWeather !== undefined ? Boolean(enableWeather) : true,
+            brideLineageTitle: brideLineageTitle || "The Bride's Lineage",
+            groomLineageTitle: groomLineageTitle || "The Groom's Lineage",
+            lineageFontSize: lineageFontSize !== undefined && Number.isFinite(Number(lineageFontSize))
+              ? Math.min(40, Math.max(10, Math.round(Number(lineageFontSize))))
+              : 14,
             splitCoupleNames: Boolean(splitCoupleNames),
             enableEnvelope: enableEnvelope !== undefined ? Boolean(enableEnvelope) : false,
             envelopeTemplate: envelopeTemplate || "classic-gold",

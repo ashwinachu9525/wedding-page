@@ -5,10 +5,14 @@ export interface InvitationData {
   coupleNames: string;
   brideDetails?: string;
   groomDetails?: string;
+  brideLineageTitle?: string;
+  groomLineageTitle?: string;
+  lineageFontSize?: number;
   weddingDate: string;
   weddingDateDisplay: string;
   venueName: string;
   venueAddress?: string;
+  enableWeather?: boolean;
   weatherLocation?: string;
   weatherLat?: number;
   weatherLng?: number;
@@ -229,7 +233,12 @@ export function saveOrUpdateInvitation(data: Partial<InvitationData> & { slug: s
       eventsJson: data.eventsJson || "[]",
       galleryJson: data.galleryJson || "[]",
       enableAccommodations: data.enableAccommodations !== undefined ? data.enableAccommodations : true,
+      enableWeather: data.enableWeather !== undefined ? data.enableWeather : true,
+      weatherLocation: data.weatherLocation || undefined,
       accommodationsTitle: data.accommodationsTitle || "Accommodations & Venue Directions",
+      brideLineageTitle: data.brideLineageTitle || "The Bride's Lineage",
+      groomLineageTitle: data.groomLineageTitle || "The Groom's Lineage",
+      lineageFontSize: typeof data.lineageFontSize === "number" ? data.lineageFontSize : 14,
       splitCoupleNames: Boolean(data.splitCoupleNames),
       enableEnvelope: Boolean(data.enableEnvelope),
       envelopeTemplate: data.envelopeTemplate || "classic-gold",

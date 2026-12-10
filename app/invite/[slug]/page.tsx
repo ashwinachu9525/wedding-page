@@ -80,6 +80,11 @@ function InviteLandingContent() {
   const note = searchParams ? searchParams.get("note") || "" : "";
   const urlEnableAccommodations = searchParams ? searchParams.get("enableAccommodations") : null;
   const urlAccommodationsTitle = searchParams ? searchParams.get("accommodationsTitle") : null;
+  const urlEnableWeather = searchParams ? searchParams.get("enableWeather") : null;
+  const urlWeatherLocation = searchParams ? searchParams.get("weatherLocation") : null;
+  const urlBrideLineageTitle = searchParams ? searchParams.get("brideLineageTitle") : null;
+  const urlGroomLineageTitle = searchParams ? searchParams.get("groomLineageTitle") : null;
+  const urlLineageFontSize = searchParams ? searchParams.get("lineageFontSize") : null;
   const urlSplitCoupleNames = searchParams ? searchParams.get("splitCoupleNames") : null;
   const urlEnableEnvelope = searchParams ? searchParams.get("envelope") : null;
   const urlEnvelopeTemplate = searchParams ? searchParams.get("envelopeTemplate") : null;
@@ -173,6 +178,26 @@ function InviteLandingContent() {
   const effectiveAccommodationsTitle = urlAccommodationsTitle !== null
     ? urlAccommodationsTitle
     : invite.accommodationsTitle;
+
+  const effectiveEnableWeather = urlEnableWeather !== null
+    ? urlEnableWeather === "true"
+    : invite.enableWeather !== false;
+
+  const effectiveWeatherLocation = urlWeatherLocation !== null
+    ? urlWeatherLocation
+    : invite.weatherLocation;
+
+  const effectiveBrideLineageTitle = urlBrideLineageTitle !== null
+    ? urlBrideLineageTitle
+    : invite.brideLineageTitle;
+
+  const effectiveGroomLineageTitle = urlGroomLineageTitle !== null
+    ? urlGroomLineageTitle
+    : invite.groomLineageTitle;
+
+  const effectiveLineageFontSize = urlLineageFontSize !== null && Number.isFinite(Number(urlLineageFontSize))
+    ? Number(urlLineageFontSize)
+    : (typeof invite.lineageFontSize === "number" ? invite.lineageFontSize : 14);
 
   const effectiveSplitCoupleNames = urlSplitCoupleNames !== null
     ? urlSplitCoupleNames === "true"
@@ -312,6 +337,9 @@ function InviteLandingContent() {
           story={invite.story}
           brideDetails={invite.brideDetails}
           groomDetails={invite.groomDetails}
+          brideLineageTitle={effectiveBrideLineageTitle}
+          groomLineageTitle={effectiveGroomLineageTitle}
+          lineageFontSize={effectiveLineageFontSize}
           timeline={parsedTimeline.length > 0 ? parsedTimeline : undefined}
           accentClass={styles.accent}
         />
@@ -327,6 +355,8 @@ function InviteLandingContent() {
           buttonClass={styles.buttonBg}
           enableAccommodations={effectiveEnableAccommodations}
           accommodationsTitle={effectiveAccommodationsTitle}
+          enableWeather={effectiveEnableWeather}
+          weatherLocation={effectiveWeatherLocation}
         />
 
         {/* Responsive Masonry Photo Gallery with Lightbox */}

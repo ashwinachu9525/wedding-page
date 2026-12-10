@@ -231,6 +231,9 @@ export default function AdminPage() {
   const [splitCoupleNames, setSplitCoupleNames] = useState<boolean>(false);
   const [brideDetails, setBrideDetails] = useState("Daughter of Dr. Rajesh Mehta & Smt. Sunita Mehta");
   const [groomDetails, setGroomDetails] = useState("Son of Sri Suresh Sharma & Smt. Anita Sharma");
+  const [brideLineageTitle, setBrideLineageTitle] = useState<string>("The Bride's Lineage");
+  const [groomLineageTitle, setGroomLineageTitle] = useState<string>("The Groom's Lineage");
+  const [lineageFontSize, setLineageFontSize] = useState<number>(14);
   const [weddingDate, setWeddingDate] = useState("2026-12-14T11:00");
   const [weddingDateDisplay, setWeddingDateDisplay] = useState("December 14–15, 2026");
   const [venueName, setVenueName] = useState("Umaid Bhawan Palace & Rambagh Palace");
@@ -238,6 +241,8 @@ export default function AdminPage() {
   const [mapUrl, setMapUrl] = useState("https://maps.google.com/?q=Rambagh+Palace+Jaipur");
   const [enableAccommodations, setEnableAccommodations] = useState<boolean>(true);
   const [accommodationsTitle, setAccommodationsTitle] = useState<string>("Accommodations & Venue Directions");
+  const [enableWeather, setEnableWeather] = useState<boolean>(true);
+  const [weatherLocation, setWeatherLocation] = useState<string>("");
   const [enableEnvelope, setEnableEnvelope] = useState<boolean>(false);
   const [envelopeTemplate, setEnvelopeTemplate] = useState<EnvelopeTemplate>("classic-gold");
   const [rsvpDeadline, setRsvpDeadline] = useState("");
@@ -462,6 +467,9 @@ export default function AdminPage() {
             setSplitCoupleNames(Boolean(inv.splitCoupleNames));
             setBrideDetails(inv.brideDetails || "");
             setGroomDetails(inv.groomDetails || "");
+            setBrideLineageTitle(inv.brideLineageTitle || "The Bride's Lineage");
+            setGroomLineageTitle(inv.groomLineageTitle || "The Groom's Lineage");
+            setLineageFontSize(typeof inv.lineageFontSize === "number" ? inv.lineageFontSize : 14);
             if (inv.weddingDate) {
               setWeddingDate(inv.weddingDate.substring(0, 16));
             }
@@ -471,6 +479,8 @@ export default function AdminPage() {
             setMapUrl(inv.mapUrl || "");
             setEnableAccommodations(inv.enableAccommodations !== false);
             setAccommodationsTitle(inv.accommodationsTitle || "Accommodations & Venue Directions");
+            setEnableWeather(inv.enableWeather !== false);
+            setWeatherLocation(inv.weatherLocation || "");
             setEnableEnvelope(Boolean(inv.enableEnvelope));
             setEnvelopeTemplate((inv.envelopeTemplate as EnvelopeTemplate) || "classic-gold");
             setRsvpDeadline(inv.rsvpDeadline ? inv.rsvpDeadline.substring(0, 16) : "");
@@ -1087,6 +1097,9 @@ export default function AdminPage() {
       setSplitCoupleNames(Boolean(inv.splitCoupleNames));
       setBrideDetails(inv.brideDetails || "Daughter of Bride Family");
       setGroomDetails(inv.groomDetails || "Son of Groom Family");
+      setBrideLineageTitle(inv.brideLineageTitle || "The Bride's Lineage");
+      setGroomLineageTitle(inv.groomLineageTitle || "The Groom's Lineage");
+      setLineageFontSize(typeof inv.lineageFontSize === "number" ? inv.lineageFontSize : 14);
       setWeddingDate(inv.weddingDate ? inv.weddingDate.substring(0, 16) : "2026-12-14T11:00");
       setWeddingDateDisplay(inv.weddingDateDisplay);
       setVenueName(inv.venueName);
@@ -1094,6 +1107,8 @@ export default function AdminPage() {
       setMapUrl(inv.mapUrl || "https://maps.google.com");
       setEnableAccommodations(inv.enableAccommodations !== false);
       setAccommodationsTitle(inv.accommodationsTitle || "Accommodations & Venue Directions");
+      setEnableWeather(inv.enableWeather !== false);
+      setWeatherLocation(inv.weatherLocation || "");
       setEnableEnvelope(Boolean(inv.enableEnvelope));
       setEnvelopeTemplate((inv.envelopeTemplate as EnvelopeTemplate) || "classic-gold");
       setStory(inv.story);
@@ -1361,6 +1376,9 @@ export default function AdminPage() {
       splitCoupleNames,
       brideDetails,
       groomDetails,
+      brideLineageTitle,
+      groomLineageTitle,
+      lineageFontSize,
       weddingDate,
       weddingDateDisplay,
       venueName,
@@ -1378,6 +1396,8 @@ export default function AdminPage() {
       galleryJson: JSON.stringify(photosList.map((p) => p.src)),
       enableAccommodations,
       accommodationsTitle,
+      enableWeather,
+      weatherLocation,
       enableEnvelope,
       envelopeTemplate,
       rsvpDeadline: rsvpDeadline || null,
@@ -2350,25 +2370,74 @@ export default function AdminPage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#55514C] mb-1">Bride Family Lineage Details</label>
-                    <input
-                      type="text"
-                      value={brideDetails}
-                      onChange={(e) => setBrideDetails(e.target.value)}
-                      placeholder="Daughter of..."
-                      className="w-full bg-[#FAF8F5] border border-[#E8E2D9] px-3 py-2 text-xs rounded-xs"
-                    />
+                  <div className="space-y-2">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#55514C] mb-1">Bride Lineage Heading</label>
+                      <input
+                        type="text"
+                        value={brideLineageTitle}
+                        onChange={(e) => setBrideLineageTitle(e.target.value)}
+                        placeholder="The Bride's Lineage"
+                        className="w-full bg-[#FAF8F5] border border-[#E8E2D9] px-3 py-2 text-xs rounded-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#55514C] mb-1">Bride Family Lineage Details</label>
+                      <input
+                        type="text"
+                        value={brideDetails}
+                        onChange={(e) => setBrideDetails(e.target.value)}
+                        placeholder="Daughter of..."
+                        className="w-full bg-[#FAF8F5] border border-[#E8E2D9] px-3 py-2 text-xs rounded-xs"
+                      />
+                    </div>
                   </div>
+                  <div className="space-y-2">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#55514C] mb-1">Groom Lineage Heading</label>
+                      <input
+                        type="text"
+                        value={groomLineageTitle}
+                        onChange={(e) => setGroomLineageTitle(e.target.value)}
+                        placeholder="The Groom's Lineage"
+                        className="w-full bg-[#FAF8F5] border border-[#E8E2D9] px-3 py-2 text-xs rounded-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#55514C] mb-1">Groom Family Lineage Details</label>
+                      <input
+                        type="text"
+                        value={groomDetails}
+                        onChange={(e) => setGroomDetails(e.target.value)}
+                        placeholder="Son of..."
+                        className="w-full bg-[#FAF8F5] border border-[#E8E2D9] px-3 py-2 text-xs rounded-xs"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-3 bg-[#F6F3EE] rounded-sm border border-[#E4DDD3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#55514C] mb-1">Groom Family Lineage Details</label>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#3D3A36]">
+                      Bride &amp; Groom Family Font Size (px)
+                    </label>
+                    <p className="text-[11px] text-[#7A746E]">
+                      Controls the text size of the Bride &amp; Groom family details on the invitation page (10px–40px).
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
                     <input
-                      type="text"
-                      value={groomDetails}
-                      onChange={(e) => setGroomDetails(e.target.value)}
-                      placeholder="Son of..."
-                      className="w-full bg-[#FAF8F5] border border-[#E8E2D9] px-3 py-2 text-xs rounded-xs"
+                      type="number"
+                      min={10}
+                      max={40}
+                      value={lineageFontSize}
+                      onChange={(e) => {
+                        const val = parseInt(e.target.value, 10);
+                        setLineageFontSize(Number.isNaN(val) ? 14 : Math.min(40, Math.max(10, val)));
+                      }}
+                      className="w-20 bg-white border border-[#DCD5CB] px-2.5 py-1.5 text-xs rounded-xs font-mono text-center"
                     />
+                    <span className="text-xs text-[#7A746E]">px</span>
                   </div>
                 </div>
 
@@ -2491,6 +2560,47 @@ export default function AdminPage() {
                       Customize the heading title right above the venue address (`Accommodations & Venue Directions` or `Venue Directions Guide`).
                     </p>
                   </div>
+                </div>
+
+                {/* Weather Forecast Display Configuration */}
+                <div className="p-4 bg-[#F6F3EE] rounded-sm border border-[#E4DDD3] space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#3D3A36]">
+                        Display Wedding Weather Forecast
+                      </label>
+                      <p className="text-[11px] text-[#7A746E] mt-0.5">
+                        Show live/seasonal weather outlook &amp; attire advice on the invitation landing page.
+                      </p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={enableWeather}
+                        onChange={(e) => setEnableWeather(e.target.checked)}
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-[#D1C9BE] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2F2C28]"></div>
+                    </label>
+                  </div>
+
+                  {enableWeather && (
+                    <div>
+                      <label className="block text-[11px] font-semibold text-[#55514C] mb-1">
+                        Weather Location / City Override (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={weatherLocation}
+                        onChange={(e) => setWeatherLocation(e.target.value)}
+                        placeholder={venueAddress || venueName || "e.g. Jaipur, Rajasthan, India"}
+                        className="w-full bg-white border border-[#DCD5CB] px-3 py-2 text-xs rounded-xs font-medium"
+                      />
+                      <p className="text-[10px] text-[#888178] mt-1">
+                        Leave blank to automatically use your Venue Name &amp; Address, or enter a specific city for the forecast.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Envelope Configuration UI */}
@@ -3004,7 +3114,7 @@ export default function AdminPage() {
                   Live Website Preview ({currentThemeObj.name})
                 </span>
                 <Link
-                  href={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&splitCoupleNames=${splitCoupleNames}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}`}
+                  href={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&enableWeather=${enableWeather}&weatherLocation=${encodeURIComponent(weatherLocation || "")}&brideLineageTitle=${encodeURIComponent(brideLineageTitle || "")}&groomLineageTitle=${encodeURIComponent(groomLineageTitle || "")}&lineageFontSize=${lineageFontSize}&splitCoupleNames=${splitCoupleNames}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}`}
                   target="_blank"
                   className="text-xs text-emerald-700 font-semibold hover:underline inline-flex items-center gap-1"
                 >
@@ -3014,10 +3124,10 @@ export default function AdminPage() {
               </div>
               <div className="flex-1 bg-gray-100 relative">
                 <iframe
-                  src={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&splitCoupleNames=${splitCoupleNames}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}`}
+                  src={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&enableWeather=${enableWeather}&weatherLocation=${encodeURIComponent(weatherLocation || "")}&brideLineageTitle=${encodeURIComponent(brideLineageTitle || "")}&groomLineageTitle=${encodeURIComponent(groomLineageTitle || "")}&lineageFontSize=${lineageFontSize}&splitCoupleNames=${splitCoupleNames}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}`}
                   className="w-full h-full border-none"
                   title="Live Landing Page Preview"
-                  key={`${slugInput}-${inviteTheme}-${inviteFontStyle}-${enableAccommodations}-${splitCoupleNames}-${previewKey}`}
+                  key={`${slugInput}-${inviteTheme}-${inviteFontStyle}-${enableAccommodations}-${enableWeather}-${lineageFontSize}-${splitCoupleNames}-${previewKey}`}
                 />
               </div>
             </div>

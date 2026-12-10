@@ -54,10 +54,14 @@ model Invitation {
   coupleNames   String       @default("Rahul Sharma & Priya Mehta")
   brideDetails  String       @default("Daughter of Sri K. Ramachandran & Smt. Lakshmi Devi")
   groomDetails  String       @default("Son of Sri V. Krishnan & Smt. Saraswathi")
+  brideLineageTitle    String?          @default("The Bride's Lineage")
+  groomLineageTitle    String?          @default("The Groom's Lineage")
+  lineageFontSize      Int              @default(14)
   weddingDate   String       @default("2026-11-21T10:30:00")
   weddingDateDisplay String  @default("November 21–22, 2026")
   venueName     String       @default("The Tamarind Tree & The Leela Palace")
   venueAddress  String       @default("Bangalore, Karnataka, India")
+  enableWeather Boolean      @default(true)
   weatherLocation String?
   weatherLat    Float?
   weatherLng    Float?

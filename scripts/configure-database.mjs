@@ -116,8 +116,16 @@ try {
   process.exit(1);
 }
 
-// 4. Automatically push schema to database if DATABASE_URL is configured
-if (process.env.DATABASE_URL) {
+// 4. Automatically push schema to database if DATABASE_URL is configured (env or .env.local)
+const envLocalPath = path.join(__dirname, '../.env.local');
+const hasLocalDbUrl =
+  fs.existsSync(envLocalPath) &&
+  fs
+    .readFileSync(envLocalPath, 'utf8')
+    .split('\n')
+    .some((line) => /^\s*DATABASE_URL\s*=\s*.+/.test(line));
+
+if (process.env.DATABASE_URL || hasLocalDbUrl) {
   try {
     console.log('[DB Configure] Running prisma db push...');
     execSync('npx prisma db push', { stdio: 'inherit' });

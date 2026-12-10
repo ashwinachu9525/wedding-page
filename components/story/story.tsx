@@ -78,6 +78,9 @@ interface StoryProps {
   story?: string;
   brideDetails?: string;
   groomDetails?: string;
+  brideLineageTitle?: string;
+  groomLineageTitle?: string;
+  lineageFontSize?: number;
   timeline?: TimelineItem[];
   accentClass?: string;
 }
@@ -86,6 +89,9 @@ export function Story({
   story,
   brideDetails,
   groomDetails,
+  brideLineageTitle,
+  groomLineageTitle,
+  lineageFontSize = 14,
   timeline,
   accentClass = "text-[#D4AF37]",
 }: StoryProps) {
@@ -238,15 +244,25 @@ export function Story({
           {brideDetails?.trim() && (
             <div className="p-5 sm:p-8 bg-current/5 rounded-sm border border-current/15 text-center space-y-3 shadow-xs">
               <span className={`text-[10px] uppercase tracking-[0.25em] font-bold ${accentClass}`}>The Bride&apos;s Family</span>
-              <h3 className="font-serif text-2xl font-light">The Bride&apos;s Lineage</h3>
-              <p className="font-serif italic text-sm opacity-85 leading-relaxed">{brideDetails}</p>
+              <h3 className="font-serif text-2xl font-light">{brideLineageTitle?.trim() || "The Bride's Lineage"}</h3>
+              <p
+                className="font-serif italic opacity-85 leading-relaxed"
+                style={{ fontSize: `${Math.min(40, Math.max(10, Number(lineageFontSize) || 14))}px` }}
+              >
+                {brideDetails}
+              </p>
             </div>
           )}
           {groomDetails?.trim() && (
             <div className="p-5 sm:p-8 bg-current/5 rounded-sm border border-current/15 text-center space-y-3 shadow-xs">
               <span className={`text-[10px] uppercase tracking-[0.25em] font-bold ${accentClass}`}>The Groom&apos;s Family</span>
-              <h3 className="font-serif text-2xl font-light">The Groom&apos;s Lineage</h3>
-              <p className="font-serif italic text-sm opacity-85 leading-relaxed">{groomDetails}</p>
+              <h3 className="font-serif text-2xl font-light">{groomLineageTitle?.trim() || "The Groom's Lineage"}</h3>
+              <p
+                className="font-serif italic opacity-85 leading-relaxed"
+                style={{ fontSize: `${Math.min(40, Math.max(10, Number(lineageFontSize) || 14))}px` }}
+              >
+                {groomDetails}
+              </p>
             </div>
           )}
         </div>
