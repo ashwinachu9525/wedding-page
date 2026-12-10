@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
+import confetti from "canvas-confetti";
 
 export type LoveTouchIntensity = "gentle" | "medium" | "celebration";
 
@@ -10,29 +11,17 @@ interface LoveTouchEffectsProps {
   intensity?: LoveTouchIntensity | string;
 }
 
-interface Particle {
-  id: number;
-  x: number;
-  y: number;
-  emoji: string;
-  dx: number;
-  peakY: number;
-  endY: number;
-  rot: number;
-  scale: number;
-  duration: number;
-}
-
 const INTENSITY_CONFIG: Record<
   LoveTouchIntensity,
-  { intervalMs: number; tapBurst: number; moveBurst: number; maxParticles: number }
+  { intervalMs: number; tapCount: number; moveCount: number; spread: number; startVelocity: number }
 > = {
-  gentle: { intervalMs: 110, tapBurst: 10, moveBurst: 3, maxParticles: 45 },
-  medium: { intervalMs: 75, tapBurst: 18, moveBurst: 5, maxParticles: 75 },
-  celebration: { intervalMs: 50, tapBurst: 28, moveBurst: 8, maxParticles: 110 },
+  gentle: { intervalMs: 120, tapCount: 14, moveCount: 2, spread: 55, startVelocity: 24 },
+  medium: { intervalMs: 85, tapCount: 26, moveCount: 3, spread: 70, startVelocity: 32 },
+  celebration: { intervalMs: 60, tapCount: 42, moveCount: 5, spread: 90, startVelocity: 40 },
 };
 
 const DEFAULT_EMOJIS = ["❤️", "💕", "✨", "🌸"];
+const LUXURY_COLORS = ["#D4AF37", "#F472B6", "#FB7185", "#FDE68A", "#FFFFFF"];
 
 function parseEmojis(raw?: string): string[] {
   if (!raw || !raw.trim()) return DEFAULT_EMOJIS;
@@ -48,15 +37,14 @@ export function LoveTouchEffects({
   emojis,
   intensity = "medium",
 }: LoveTouchEffectsProps) {
-  const [particles, setParticles] = useState<Particle[]>([]);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const instanceRef = useRef<confetti.CreateTypes | null>(null);
   const isPointerDownRef = useRef(false);
   const isScrollingRef = useRef(false);
   const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSpawnRef = useRef(0);
   const rafRef = useRef<number | null>(null);
   const pointerPosRef = useRef<{ x: number; y: number } | null>(null);
-  const nextIdRef = useRef(1);
-  const cleanupTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
 
   const emojiList = parseEmojis(emojis);
   const safeIntensity: LoveTouchIntensity =
@@ -76,73 +64,64 @@ export function LoveTouchEffects({
   }, [enabled, emojis, safeIntensity]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!enabled) {
-      isPointerDownRef.current = false;
-      pointerPosRef.current = null;
-      return;
-    }
+    if (!enabled || !canvasRef.current) return;
 
-    const spawnPopperBurst = (originX: number, originY: number, count: number, isInitialTap: boolean) => {
+    const myConfetti = confetti.create(canvasRef.current, {
+      resize: true,
+      useWorker: false,
+    });
+    instanceRef.current = myConfetti;
+
+    // Pre-build crisp vector text shapes for the selected emojis
+    const emojiShapes = emojiList.map((text) =>
+      typeof confetti.shapeFromText === "function"
+        ? confetti.shapeFromText({ text, scalar: 1.6 })
+        : ("circle" as const)
+    );
+
+    const fireBurst = (clientX: number, clientY: number, isInitialTap: boolean) => {
       const now = performance.now();
       if (!isInitialTap && now - lastSpawnRef.current < cfg.intervalMs) return;
       lastSpawnRef.current = now;
 
-      const vw = typeof window !== "undefined" ? window.innerWidth : 400;
-      const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+      const vw = window.innerWidth || 1;
+      const vh = window.innerHeight || 1;
+      const origin = {
+        x: Math.min(0.98, Math.max(0.02, clientX / vw)),
+        y: Math.min(0.98, Math.max(0.02, clientY / vh)),
+      };
 
-      const created: Particle[] = [];
-      for (let i = 0; i < count; i++) {
-        // Full-screen party-popper spread: shoot outward across the viewport width and arc upward then fall
-        const spreadX = (Math.random() - 0.5) * Math.max(vw * 0.95, 360);
-        const peakY = -(vh * (0.25 + Math.random() * 0.45));
-        const endY = peakY + vh * (0.35 + Math.random() * 0.45);
-        const rot = (Math.random() > 0.5 ? 1 : -1) * (140 + Math.random() * 320);
-        const scale = 0.9 + Math.random() * 0.9;
-        const duration = 1350 + Math.random() * 750;
-        const emoji = emojiList[Math.floor(Math.random() * emojiList.length)];
+      const count = isInitialTap ? cfg.tapCount : cfg.moveCount;
 
-        // On initial tap, launch both from the touch point AND from bottom-left / bottom-right popper cannons
-        let startX = originX;
-        let startY = originY;
-        let dx = spreadX;
-        if (isInitialTap && i % 3 === 1) {
-          startX = vw * 0.08;
-          startY = vh * 0.92;
-          dx = vw * (0.15 + Math.random() * 0.7);
-        } else if (isInitialTap && i % 3 === 2) {
-          startX = vw * 0.92;
-          startY = vh * 0.92;
-          dx = -vw * (0.15 + Math.random() * 0.7);
-        }
-
-        created.push({
-          id: nextIdRef.current++,
-          x: startX,
-          y: startY,
-          emoji,
-          dx,
-          peakY,
-          endY,
-          rot,
-          scale,
-          duration,
-        });
-      }
-
-      setParticles((prev) => {
-        const combined = [...prev, ...created];
-        return combined.length > cfg.maxParticles
-          ? combined.slice(combined.length - cfg.maxParticles)
-          : combined;
+      // Crisp luxury confetti + chosen emoji shapes
+      myConfetti({
+        particleCount: Math.max(1, Math.round(count * 0.65)),
+        spread: cfg.spread,
+        startVelocity: isInitialTap ? cfg.startVelocity : cfg.startVelocity * 0.55,
+        origin,
+        colors: LUXURY_COLORS,
+        ticks: 115,
+        gravity: 0.78,
+        decay: 0.92,
+        scalar: 0.85,
+        disableForReducedMotion: true,
       });
 
-      const maxDur = Math.max(...created.map((p) => p.duration));
-      const ids = new Set(created.map((p) => p.id));
-      const timer = setTimeout(() => {
-        cleanupTimersRef.current.delete(timer);
-        setParticles((prev) => prev.filter((p) => !ids.has(p.id)));
-      }, maxDur + 60);
-      cleanupTimersRef.current.add(timer);
+      if (emojiShapes.length > 0) {
+        myConfetti({
+          particleCount: Math.max(1, Math.round(count * 0.35)),
+          spread: cfg.spread * 0.9,
+          startVelocity: isInitialTap ? cfg.startVelocity * 0.9 : cfg.startVelocity * 0.5,
+          origin,
+          shapes: emojiShapes,
+          ticks: 110,
+          gravity: 0.65,
+          decay: 0.93,
+          scalar: 1.15,
+          flat: true,
+          disableForReducedMotion: true,
+        });
+      }
     };
 
     const scheduleFrame = () => {
@@ -150,7 +129,7 @@ export function LoveTouchEffects({
       rafRef.current = requestAnimationFrame(() => {
         rafRef.current = null;
         if (isPointerDownRef.current && !isScrollingRef.current && pointerPosRef.current) {
-          spawnPopperBurst(pointerPosRef.current.x, pointerPosRef.current.y, cfg.moveBurst, false);
+          fireBurst(pointerPosRef.current.x, pointerPosRef.current.y, false);
         }
       });
     };
@@ -168,7 +147,7 @@ export function LoveTouchEffects({
       if (isScrollingRef.current) return;
       isPointerDownRef.current = true;
       pointerPosRef.current = { x: e.clientX, y: e.clientY };
-      spawnPopperBurst(e.clientX, e.clientY, cfg.tapBurst, true);
+      fireBurst(e.clientX, e.clientY, true);
     };
 
     const handlePointerMove = (e: PointerEvent) => {
@@ -192,7 +171,6 @@ export function LoveTouchEffects({
     window.addEventListener("pointercancel", stopImmediately, { passive: true });
     window.addEventListener("scroll", handleScroll, { passive: true });
 
-    const timers = cleanupTimersRef.current;
     return () => {
       stopImmediately();
       if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
@@ -201,38 +179,18 @@ export function LoveTouchEffects({
       window.removeEventListener("pointerup", stopImmediately);
       window.removeEventListener("pointercancel", stopImmediately);
       window.removeEventListener("scroll", handleScroll);
-      timers.forEach((t) => clearTimeout(t));
-      timers.clear();
+      myConfetti.reset();
+      instanceRef.current = null;
     };
-  }, [enabled, cfg.intervalMs, cfg.tapBurst, cfg.moveBurst, cfg.maxParticles, emojis]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [enabled, cfg.intervalMs, cfg.tapCount, cfg.moveCount, cfg.spread, cfg.startVelocity, emojis]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!enabled || particles.length === 0) return null;
+  if (!enabled) return null;
 
   return (
-    <div
+    <canvas
+      ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 pointer-events-none z-50 overflow-hidden select-none"
-    >
-      {particles.map((p) => (
-        <span
-          key={p.id}
-          className="love-touch-particle"
-          style={
-            {
-              left: `${p.x}px`,
-              top: `${p.y}px`,
-              "--lt-dx": `${p.dx}px`,
-              "--lt-peak-y": `${p.peakY}px`,
-              "--lt-end-y": `${p.endY}px`,
-              "--lt-rot": `${p.rot}deg`,
-              "--lt-scale": p.scale,
-              animationDuration: `${p.duration}ms`,
-            } as React.CSSProperties
-          }
-        >
-          {p.emoji}
-        </span>
-      ))}
-    </div>
+      className="fixed inset-0 w-full h-full pointer-events-none z-50"
+    />
   );
 }
