@@ -16,16 +16,20 @@ interface Particle {
   y: number;
   emoji: string;
   dx: number;
-  dy: number;
+  peakY: number;
+  endY: number;
   rot: number;
   scale: number;
   duration: number;
 }
 
-const INTENSITY_CONFIG: Record<LoveTouchIntensity, { intervalMs: number; burstCount: number; maxParticles: number }> = {
-  gentle: { intervalMs: 95, burstCount: 1, maxParticles: 24 },
-  medium: { intervalMs: 55, burstCount: 2, maxParticles: 36 },
-  celebration: { intervalMs: 35, burstCount: 3, maxParticles: 50 },
+const INTENSITY_CONFIG: Record<
+  LoveTouchIntensity,
+  { intervalMs: number; tapBurst: number; moveBurst: number; maxParticles: number }
+> = {
+  gentle: { intervalMs: 110, tapBurst: 10, moveBurst: 3, maxParticles: 45 },
+  medium: { intervalMs: 75, tapBurst: 18, moveBurst: 5, maxParticles: 75 },
+  celebration: { intervalMs: 50, tapBurst: 28, moveBurst: 8, maxParticles: 110 },
 };
 
 const DEFAULT_EMOJIS = ["❤️", "💕", "✨", "🌸"];
@@ -59,7 +63,6 @@ export function LoveTouchEffects({
     intensity === "gentle" || intensity === "celebration" ? intensity : "medium";
   const cfg = INTENSITY_CONFIG[safeIntensity];
 
-  // Remember user's last seen preferences in localStorage
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
@@ -79,28 +82,47 @@ export function LoveTouchEffects({
       return;
     }
 
-    const spawnParticlesAt = (x: number, y: number, count: number) => {
+    const spawnPopperBurst = (originX: number, originY: number, count: number, isInitialTap: boolean) => {
       const now = performance.now();
-      if (now - lastSpawnRef.current < cfg.intervalMs) return;
+      if (!isInitialTap && now - lastSpawnRef.current < cfg.intervalMs) return;
       lastSpawnRef.current = now;
+
+      const vw = typeof window !== "undefined" ? window.innerWidth : 400;
+      const vh = typeof window !== "undefined" ? window.innerHeight : 800;
 
       const created: Particle[] = [];
       for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const spread = 24 + Math.random() * 52;
-        const dx = Math.cos(angle) * spread;
-        const dy = -(45 + Math.random() * 75); // burst outward & float upward
-        const rot = (Math.random() - 0.5) * 90;
-        const scale = 0.85 + Math.random() * 0.55;
-        const duration = 850 + Math.random() * 400;
+        // Full-screen party-popper spread: shoot outward across the viewport width and arc upward then fall
+        const spreadX = (Math.random() - 0.5) * Math.max(vw * 0.95, 360);
+        const peakY = -(vh * (0.25 + Math.random() * 0.45));
+        const endY = peakY + vh * (0.35 + Math.random() * 0.45);
+        const rot = (Math.random() > 0.5 ? 1 : -1) * (140 + Math.random() * 320);
+        const scale = 0.9 + Math.random() * 0.9;
+        const duration = 1350 + Math.random() * 750;
         const emoji = emojiList[Math.floor(Math.random() * emojiList.length)];
+
+        // On initial tap, launch both from the touch point AND from bottom-left / bottom-right popper cannons
+        let startX = originX;
+        let startY = originY;
+        let dx = spreadX;
+        if (isInitialTap && i % 3 === 1) {
+          startX = vw * 0.08;
+          startY = vh * 0.92;
+          dx = vw * (0.15 + Math.random() * 0.7);
+        } else if (isInitialTap && i % 3 === 2) {
+          startX = vw * 0.92;
+          startY = vh * 0.92;
+          dx = -vw * (0.15 + Math.random() * 0.7);
+        }
+
         created.push({
           id: nextIdRef.current++,
-          x,
-          y,
+          x: startX,
+          y: startY,
           emoji,
           dx,
-          dy,
+          peakY,
+          endY,
           rot,
           scale,
           duration,
@@ -119,7 +141,7 @@ export function LoveTouchEffects({
       const timer = setTimeout(() => {
         cleanupTimersRef.current.delete(timer);
         setParticles((prev) => prev.filter((p) => !ids.has(p.id)));
-      }, maxDur + 50);
+      }, maxDur + 60);
       cleanupTimersRef.current.add(timer);
     };
 
@@ -128,7 +150,7 @@ export function LoveTouchEffects({
       rafRef.current = requestAnimationFrame(() => {
         rafRef.current = null;
         if (isPointerDownRef.current && !isScrollingRef.current && pointerPosRef.current) {
-          spawnParticlesAt(pointerPosRef.current.x, pointerPosRef.current.y, cfg.burstCount);
+          spawnPopperBurst(pointerPosRef.current.x, pointerPosRef.current.y, cfg.moveBurst, false);
         }
       });
     };
@@ -146,7 +168,7 @@ export function LoveTouchEffects({
       if (isScrollingRef.current) return;
       isPointerDownRef.current = true;
       pointerPosRef.current = { x: e.clientX, y: e.clientY };
-      spawnParticlesAt(e.clientX, e.clientY, cfg.burstCount);
+      spawnPopperBurst(e.clientX, e.clientY, cfg.tapBurst, true);
     };
 
     const handlePointerMove = (e: PointerEvent) => {
@@ -182,7 +204,7 @@ export function LoveTouchEffects({
       timers.forEach((t) => clearTimeout(t));
       timers.clear();
     };
-  }, [enabled, cfg.intervalMs, cfg.burstCount, cfg.maxParticles, emojis]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [enabled, cfg.intervalMs, cfg.tapBurst, cfg.moveBurst, cfg.maxParticles, emojis]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!enabled || particles.length === 0) return null;
 
@@ -200,7 +222,8 @@ export function LoveTouchEffects({
               left: `${p.x}px`,
               top: `${p.y}px`,
               "--lt-dx": `${p.dx}px`,
-              "--lt-dy": `${p.dy}px`,
+              "--lt-peak-y": `${p.peakY}px`,
+              "--lt-end-y": `${p.endY}px`,
               "--lt-rot": `${p.rot}deg`,
               "--lt-scale": p.scale,
               animationDuration: `${p.duration}ms`,
