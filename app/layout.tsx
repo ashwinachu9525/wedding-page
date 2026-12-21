@@ -5,6 +5,7 @@ import { PwaRegister } from "@/components/pwa/pwa-register";
 import { PwaOfflineBanner } from "@/components/pwa/pwa-offline-banner";
 import { GlobalMaintenanceBanner } from "@/components/GlobalMaintenanceBanner";
 import { FontStylesheet } from "@/components/FontStylesheet";
+import { MalayalamTranslator } from "@/components/MalayalamTranslator";
 import Script from "next/script";
 import "./globals.css";
 
@@ -82,6 +83,7 @@ export default function RootLayout({
         <PwaOfflineBanner />
         <GlobalMaintenanceBanner />
         {children}
+        <MalayalamTranslator />
         <PwaRegister />
         <Toaster position="top-right" richColors closeButton expand theme="light" />
       </body>

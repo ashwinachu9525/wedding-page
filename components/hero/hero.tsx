@@ -211,7 +211,7 @@ export function Hero({
               بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
             </p>
             <p className="text-[10px] uppercase tracking-[0.28em] text-[#C89D54] font-bold mb-1">
-              Alhambra Nikah &amp; Walima Invitation
+              Bismillahi Rahmani Raheem
             </p>
             <p className="text-[11px] italic tracking-wide opacity-80 max-w-md mx-auto mb-5">
               &quot;With gratitude to Allah, we invite you to share in our sacred union&quot;

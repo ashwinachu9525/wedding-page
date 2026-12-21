@@ -19,6 +19,17 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Hide Google Translate top banner & keep layout clean */
+.goog-te-banner-frame.skiptranslate,
+.goog-te-gadget-simple,
+#goog-gt-tt,
+.goog-te-balloon-frame {
+  display: none !important;
+}
+body {
+  top: 0 !important;
+}
+
 /* Dynamic Invitation Typography Styles with Ultra-Crisp Vector Legibility */
 .invitation-container,
 .invitation-container * {
