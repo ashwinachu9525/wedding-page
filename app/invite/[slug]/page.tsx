@@ -35,6 +35,10 @@ type ThemeKey =
   | "banarasi"
   | "hindu_royal"
   | "arabic_royal"
+  | "arabic_andalus"
+  | "arabic_desert"
+  | "arabic_ottoman"
+  | "arabic_mashrabiya"
   | "christian_royal"
   | "glass_aurora"
   | "glass_obsidian"
@@ -69,6 +73,30 @@ const THEME_STYLES: Record<
     text: "text-[#FAF8F5]",
     accent: "text-[#E6C280]",
     buttonBg: "bg-[#E6C280] text-[#061B1C] hover:bg-[#D6B36E] font-bold"
+  },
+  arabic_andalus: {
+    bg: "bg-[#FAF6EE] relative before:absolute before:inset-0 before:pointer-events-none before:bg-[radial-gradient(circle_at_center,rgba(140,59,43,0.04)_1px,transparent_1px)] before:bg-[size:28px_28px]",
+    text: "text-[#2A1E17]",
+    accent: "text-[#8C3B2B]",
+    buttonBg: "bg-[#8C3B2B] text-[#FAF6EE] hover:bg-[#702D20] font-bold"
+  },
+  arabic_desert: {
+    bg: "bg-gradient-to-b from-[#F5E9DA] via-[#F2E2CE] to-[#EAD5BC]",
+    text: "text-[#3A241E]",
+    accent: "text-[#9E4758]",
+    buttonBg: "bg-gradient-to-r from-[#9E4758] to-[#B87333] text-white hover:opacity-95 font-bold"
+  },
+  arabic_ottoman: {
+    bg: "bg-[#0B162C] relative before:absolute before:inset-0 before:pointer-events-none before:bg-[radial-gradient(circle_at_center,rgba(46,196,182,0.06)_1px,transparent_1px)] before:bg-[size:26px_26px]",
+    text: "text-[#F4F7FA]",
+    accent: "text-[#2EC4B6]",
+    buttonBg: "bg-[#2EC4B6] text-[#0B162C] hover:bg-[#48D8CA] font-bold"
+  },
+  arabic_mashrabiya: {
+    bg: "bg-[#F8FAF9] relative before:absolute before:inset-0 before:pointer-events-none before:bg-[radial-gradient(circle_at_center,rgba(15,81,50,0.05)_1px,transparent_1px)] before:bg-[size:22px_22px]",
+    text: "text-[#1A2E25]",
+    accent: "text-[#0F5132]",
+    buttonBg: "bg-[#0F5132] text-white hover:bg-[#0A3A23] font-bold"
   },
   christian_royal: {
     bg: "bg-[#FAF9F6] relative before:absolute before:inset-0 before:pointer-events-none before:bg-[radial-gradient(circle_at_center,rgba(163,180,200,0.08)_1px,transparent_1px)] before:bg-[size:20px_20px]",
@@ -339,6 +367,10 @@ function InviteLandingContent() {
         <div className={`w-full py-4 sm:py-6 text-center flex flex-col items-center justify-center border-b border-current/10 px-4 ${
           themeKey === "hindu_royal" ? "bg-[#FF9933]/10 text-[#FF9933]" :
           themeKey === "arabic_royal" ? "bg-[#E6C280]/15 text-[#E6C280]" :
+          themeKey === "arabic_andalus" ? "bg-[#8C3B2B]/10 text-[#8C3B2B]" :
+          themeKey === "arabic_desert" ? "bg-[#9E4758]/10 text-[#9E4758]" :
+          themeKey === "arabic_ottoman" ? "bg-[#2EC4B6]/10 text-[#2EC4B6]" :
+          themeKey === "arabic_mashrabiya" ? "bg-[#0F5132]/10 text-[#0F5132]" :
           themeKey === "christian_royal" ? "bg-[#2B3E50]/5 text-[#2B3E50]" :
           "bg-current/[0.05]"
         }`}>

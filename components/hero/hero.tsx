@@ -161,6 +161,10 @@ export function Hero({
       <div className={`relative z-20 w-[94%] sm:w-full max-w-2xl mx-auto p-5 sm:p-8 md:p-12 text-center animate-fade-in ${
         themeKey === "hindu_royal" ? "bg-[#2D0A0E]/95 border-[6px] border-double border-[#FF9933] shadow-2xl text-[#FAF8F5] rounded-sm" :
         themeKey === "arabic_royal" ? "bg-[#061B1C]/95 border-[6px] border-double border-[#E6C280] shadow-2xl text-[#FAF8F5] rounded-sm" :
+        themeKey === "arabic_andalus" ? "bg-[#FAF6EE]/95 border-2 border-[#C89D54] outline outline-2 outline-offset-4 outline-[#8C3B2B]/40 shadow-[0_24px_60px_rgba(140,59,43,0.18)] text-[#2A1E17] rounded-t-[130px] rounded-b-lg pt-12 sm:pt-16" :
+        themeKey === "arabic_desert" ? "bg-[#FBF4EC]/88 backdrop-blur-xl border border-[#B87333]/50 shadow-[0_25px_60px_rgba(158,71,88,0.18)] text-[#3A241E] rounded-3xl" :
+        themeKey === "arabic_ottoman" ? "bg-[#0B162C]/92 border-2 border-[#2EC4B6]/60 outline outline-1 outline-offset-[-10px] outline-[#E0B04F]/45 shadow-[0_0_55px_rgba(46,196,182,0.2)] text-[#F4F7FA] rounded-none" :
+        themeKey === "arabic_mashrabiya" ? "bg-white/95 border border-[#0F5132]/30 ring-1 ring-inset ring-[#C6A75E]/60 shadow-2xl text-[#1A2E25] rounded-xl" :
         themeKey === "christian_royal" ? "bg-[#FAF9F6]/95 border-[6px] border-double border-[#B0C4DE] shadow-2xl text-[#2B3E50] rounded-sm" :
         themeKey === "glass_aurora" ? "bg-white/45 backdrop-blur-2xl border border-white/75 shadow-[0_20px_60px_rgba(79,70,229,0.18)] text-[#1E293B] rounded-3xl" :
         themeKey === "glass_obsidian" ? "bg-[#0B101B]/65 backdrop-blur-2xl border border-[#7DD3FC]/35 shadow-[0_25px_70px_rgba(0,0,0,0.65)] text-[#F1F5F9] rounded-3xl" :
@@ -190,6 +194,90 @@ export function Hero({
                 <path d="M50,10 C50,10 47,25 35,30 C30,32 20,35 20,50 L20,95 L80,95 L80,50 C80,35 70,32 65,30 C53,25 50,10 50,10 Z M15,95 L85,95 M30,95 L30,65 C30,60 35,55 50,55 C65,55 70,60 70,65 L70,95 Z" />
               </svg>
             </div>
+          </>
+        )}
+
+        {themeKey === "arabic_andalus" && (
+          <>
+            {/* Andalusian 8-Pointed Rub el Hizb Star */}
+            <div className="w-14 h-14 mx-auto mb-3 text-[#8C3B2B]">
+              <svg className="w-full h-full" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <rect x="24" y="24" width="52" height="52" />
+                <rect x="24" y="24" width="52" height="52" transform="rotate(45 50 50)" />
+                <circle cx="50" cy="50" r="10" fill="#C89D54" stroke="none" />
+              </svg>
+            </div>
+            <p className="text-2xl sm:text-3xl text-[#8C3B2B] font-semibold mb-2">
+              بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+            </p>
+            <p className="text-[10px] uppercase tracking-[0.28em] text-[#C89D54] font-bold mb-1">
+              Alhambra Nikah &amp; Walima Invitation
+            </p>
+            <p className="text-[11px] italic tracking-wide opacity-80 max-w-md mx-auto mb-5">
+              &quot;With gratitude to Allah, we invite you to share in our sacred union&quot;
+            </p>
+          </>
+        )}
+
+        {themeKey === "arabic_desert" && (
+          <>
+            {/* Crescent & Desert Horizon Emblem */}
+            <div className="flex items-center justify-center gap-3 mb-3 text-[#9E4758]">
+              <span className="h-[1px] w-12 bg-[#B87333]/50" />
+              <svg className="w-8 h-8 fill-current" viewBox="0 0 64 64">
+                <path d="M36 10a20 20 0 1 0 18 28.5A16 16 0 0 1 36 10Z" />
+                <polygon points="46,16 48,21 53,21 49,24 50.5,29 46,26 41.5,29 43,24 39,21 44,21" fill="#B87333" />
+              </svg>
+              <span className="h-[1px] w-12 bg-[#B87333]/50" />
+            </div>
+            <p className="text-2xl sm:text-3xl text-[#9E4758] font-semibold mb-2">
+              بَارَكَ اللَّهُ لَكُمَا
+            </p>
+            <p className="text-[10px] uppercase tracking-[0.3em] text-[#B87333] font-bold mb-2">
+              May Allah Bless Your Union
+            </p>
+            <p className="text-[11px] italic tracking-wide opacity-80 max-w-md mx-auto mb-5">
+              &quot;Together with our families, we welcome you under the golden desert skies&quot;
+            </p>
+          </>
+        )}
+
+        {themeKey === "arabic_ottoman" && (
+          <>
+            {/* Ottoman Iznik Tulip & Crescent */}
+            <div className="w-12 h-12 mx-auto mb-3 text-[#2EC4B6]">
+              <svg className="w-full h-full fill-current" viewBox="0 0 100 100">
+                <path d="M50 14C42 28 32 38 32 54c0 12 8 22 18 26 10-4 18-14 18-26 0-16-10-26-18-40zm0 16c4 8 8 15 8 24 0 6-3 11-8 14-5-3-8-8-8-14 0-9 4-16 8-24z" />
+                <path d="M46 80h8v10h-8z" fill="#E0B04F" />
+              </svg>
+            </div>
+            <p className="text-2xl sm:text-3xl text-[#E0B04F] font-semibold mb-2">
+              بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+            </p>
+            <span className="inline-block px-3 py-1 bg-[#2EC4B6]/15 border border-[#2EC4B6]/40 text-[#2EC4B6] text-[10px] uppercase tracking-[0.26em] font-bold mb-4">
+              Imperial Nikah Celebration
+            </span>
+          </>
+        )}
+
+        {themeKey === "arabic_mashrabiya" && (
+          <>
+            {/* Mashrabiya Geometric Lattice Header */}
+            <div className="w-36 mx-auto mb-3 text-[#0F5132]">
+              <svg className="w-full h-8" viewBox="0 0 180 40" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <polygon points="90,4 106,20 90,36 74,20" fill="#C6A75E" fillOpacity="0.2" />
+                <polygon points="58,8 70,20 58,32 46,20" />
+                <polygon points="122,8 134,20 122,32 110,20" />
+                <line x1="10" y1="20" x2="46" y2="20" />
+                <line x1="134" y1="20" x2="170" y2="20" />
+              </svg>
+            </div>
+            <p className="text-xl sm:text-2xl text-[#0F5132] font-semibold mb-2">
+              وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا
+            </p>
+            <p className="text-[11px] italic tracking-wide text-[#0F5132]/75 max-w-md mx-auto mb-5">
+              &quot;And of His signs is that He created for you mates from among yourselves&quot; (30:21)
+            </p>
           </>
         )}
 
@@ -306,7 +394,7 @@ export function Hero({
         )}
 
         {/* Regular Top Tag (for non-cultural modern layouts) */}
-        {!["hindu_royal", "arabic_royal", "christian_royal", "glass_aurora", "glass_obsidian", "romantic_blush", "romantic_lavender", "champagne_pearl"].includes(themeKey) && (
+        {!["hindu_royal", "arabic_royal", "arabic_andalus", "arabic_desert", "arabic_ottoman", "arabic_mashrabiya", "christian_royal", "glass_aurora", "glass_obsidian", "romantic_blush", "romantic_lavender", "champagne_pearl"].includes(themeKey) && (
           <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/20 text-xs uppercase tracking-[0.3em] font-medium mb-6">
             <Sparkles className={`w-3.5 h-3.5 ${accentClass}`} />
             <span>The Royal Union</span>
@@ -315,7 +403,7 @@ export function Hero({
         )}
 
         <h1 className={`font-serif tracking-tight w-full max-w-5xl mx-auto px-2 ${headingType === "script" ? "font-normal leading-tight" : "uppercase leading-none"} ${
-          ["hindu_royal", "arabic_royal", "christian_royal"].includes(themeKey)
+          ["hindu_royal", "arabic_royal", "arabic_andalus", "arabic_desert", "arabic_ottoman", "arabic_mashrabiya", "christian_royal"].includes(themeKey)
             ? "text-3xl sm:text-5xl md:text-6xl my-4"
             : "text-4xl sm:text-6xl md:text-7xl lg:text-8xl"
         }`}>
@@ -346,6 +434,10 @@ export function Hero({
           <div className={`grid grid-cols-4 gap-2.5 sm:gap-4 max-w-sm mx-auto p-3.5 sm:p-5 rounded-xs border shadow-md ${
             themeKey === "hindu_royal" ? "bg-black/30 border-[#FF9933]/20" :
             themeKey === "arabic_royal" ? "bg-black/30 border-[#E6C280]/20" :
+            themeKey === "arabic_andalus" ? "bg-[#8C3B2B]/10 border-[#C89D54]/50 rounded-t-xl rounded-b-xs" :
+            themeKey === "arabic_desert" ? "bg-white/60 border-[#B87333]/35 rounded-2xl" :
+            themeKey === "arabic_ottoman" ? "bg-[#112240]/90 border-[#2EC4B6]/35 rounded-none" :
+            themeKey === "arabic_mashrabiya" ? "bg-[#F8FAF9] border-[#0F5132]/25 rounded-lg" :
             themeKey === "christian_royal" ? "bg-[#FAF9F6] border-[#B0C4DE]/30" :
             "bg-black/40 border-white/15"
           }`}>
@@ -375,6 +467,10 @@ export function Hero({
             className={`px-6 py-3.5 font-bold uppercase tracking-[0.2em] text-[10px] sm:text-xs rounded-xs shadow-lg transition-all transform active:scale-95 inline-flex items-center gap-2 ${
               themeKey === "hindu_royal" ? "bg-[#FF9933] text-[#2D0A0E] hover:bg-[#E68A2E]" :
               themeKey === "arabic_royal" ? "bg-[#E6C280] text-[#061B1C] hover:bg-[#D6B36E]" :
+              themeKey === "arabic_andalus" ? "bg-[#8C3B2B] text-[#FAF6EE] hover:bg-[#702D20] rounded-full" :
+              themeKey === "arabic_desert" ? "bg-gradient-to-r from-[#9E4758] to-[#B87333] text-white hover:opacity-95 rounded-2xl" :
+              themeKey === "arabic_ottoman" ? "bg-[#2EC4B6] text-[#0B162C] hover:bg-[#48D8CA] rounded-none" :
+              themeKey === "arabic_mashrabiya" ? "bg-[#0F5132] text-white hover:bg-[#0A3A23] rounded-lg" :
               themeKey === "christian_royal" ? "bg-[#2B3E50] text-[#FAF9F6] hover:bg-[#3D5A75]" :
               "bg-[#D4AF37] hover:bg-[#E6C35C] text-black"
             }`}

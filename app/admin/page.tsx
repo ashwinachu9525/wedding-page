@@ -95,6 +95,10 @@ type ThemeKey =
   | "banarasi"
   | "hindu_royal"
   | "arabic_royal"
+  | "arabic_andalus"
+  | "arabic_desert"
+  | "arabic_ottoman"
+  | "arabic_mashrabiya"
   | "christian_royal"
   | "glass_aurora"
   | "glass_obsidian"
@@ -117,6 +121,10 @@ const INVITE_THEMES: { key: ThemeKey; name: string; bgClass: string; textClass: 
   { key: "banarasi", name: "Banarasi Royal Brocade", bgClass: "bg-[#130822]", textClass: "text-[#F8F2FF]", borderClass: "border-[#D4AF37]" },
   { key: "hindu_royal", name: "🕉️ Hindu Royal Saffron", bgClass: "bg-[#2D0A0E]", textClass: "text-[#FAF8F5]", borderClass: "border-[#FF9933]" },
   { key: "arabic_royal", name: "🌙 Arabic Royal Sapphire", bgClass: "bg-[#061B1C]", textClass: "text-[#FAF8F5]", borderClass: "border-[#E6C280]" },
+  { key: "arabic_andalus", name: "🕌 Andalusian Alhambra Ivory", bgClass: "bg-[#FAF6EE]", textClass: "text-[#2A1E17]", borderClass: "border-[#C89D54]" },
+  { key: "arabic_desert", name: "🏜️ Arabian Desert Rose", bgClass: "bg-gradient-to-br from-[#F5E9DA] to-[#EAD5BC]", textClass: "text-[#3A241E]", borderClass: "border-[#9E4758]" },
+  { key: "arabic_ottoman", name: "🏺 Ottoman Midnight & Turquoise", bgClass: "bg-[#0B162C]", textClass: "text-[#F4F7FA]", borderClass: "border-[#2EC4B6]" },
+  { key: "arabic_mashrabiya", name: "✨ Pearl Mashrabiya Emerald", bgClass: "bg-[#F8FAF9]", textClass: "text-[#1A2E25]", borderClass: "border-[#0F5132]" },
   { key: "christian_royal", name: "🕊️ Christian Royal White", bgClass: "bg-[#FAF9F6]", textClass: "text-[#2B3E50]", borderClass: "border-[#B0C4DE]" },
   { key: "glass_aurora", name: "✨ Frosted Glass Aurora", bgClass: "bg-gradient-to-br from-[#F4F7FB] to-[#E6EEF8]", textClass: "text-[#1E293B]", borderClass: "border-[#93C5FD]" },
   { key: "glass_obsidian", name: "🪟 Obsidian Glass Noir", bgClass: "bg-gradient-to-br from-[#0B101B] to-[#172136]", textClass: "text-[#F1F5F9]", borderClass: "border-[#7DD3FC]" },
