@@ -152,6 +152,8 @@ export async function GET(req: NextRequest) {
       partnerUser: firstInvite?.partnerUser || null,
       ownerUser: firstInvite?.user || null,
       onboarded,
+      impersonatedBySuperAdmin: Boolean(session.impersonatedBySuperAdmin),
+      superAdminEmail: session.superAdminEmail || undefined,
     };
 
     return NextResponse.json({ user: enrichedUser }, { status: 200 });

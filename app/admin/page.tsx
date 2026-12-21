@@ -428,6 +428,24 @@ export default function AdminPage() {
   const [rsvps, setRsvps] = useState<any[]>([]);
 
   const { user: sessionUser, loading: sessionLoading, logout: sessionLogout } = useSession();
+  const [exitingImpersonation, setExitingImpersonation] = useState(false);
+
+  const handleReturnToSuperAdmin = async () => {
+    setExitingImpersonation(true);
+    try {
+      const res = await fetch("/api/super-admin/impersonate", { method: "DELETE" });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        window.location.href = data.redirectTo || "/super-admin";
+        return;
+      }
+      toast.error(data.error || "Failed to return to Super Admin");
+    } catch {
+      toast.error("Failed to return to Super Admin");
+    } finally {
+      setExitingImpersonation(false);
+    }
+  };
 
   // ── Effect 1: Auth guard — runs when session resolves ──────────────────────
   useEffect(() => {
@@ -1642,6 +1660,27 @@ export default function AdminPage() {
       <main className="max-w-6xl mx-auto px-1 sm:px-4 py-2 sm:py-6">
 
         {/* Tab 1: Invites & Full Profile Details */}
+        {sessionUser?.impersonatedBySuperAdmin && (
+          <div className="bg-amber-950 border border-amber-500/60 text-amber-100 px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-sm flex flex-col sm:flex-row items-center justify-between gap-2.5 shadow-md mb-4">
+            <div className="flex items-center gap-2 text-xs text-center sm:text-left">
+              <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>
+                <strong>Super Admin Mode:</strong> Configuring Couple Studio on behalf of{" "}
+                <span className="underline">{sessionUser.name || sessionUser.email}</span> ({sessionUser.email})
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleReturnToSuperAdmin}
+              disabled={exitingImpersonation}
+              className="bg-amber-500 hover:bg-amber-400 text-gray-950 px-3.5 py-1.5 rounded-xs text-[11px] sm:text-xs font-bold uppercase tracking-wider shrink-0 transition-all flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>{exitingImpersonation ? "Returning..." : "Return to Super Admin"}</span>
+            </button>
+          </div>
+        )}
+
         <div className="bg-emerald-900 text-white px-3.5 sm:px-5 py-2 sm:py-3 rounded-sm flex flex-col sm:flex-row items-center justify-between gap-2.5 shadow-md mb-4">
           <div className="flex items-center gap-2 text-xs text-center sm:text-left">
             <MessageCircle className="w-4 h-4 text-emerald-400 shrink-0 hidden sm:inline-block" />

@@ -18,6 +18,8 @@ export interface SessionPayload {
   onboarded?: boolean;
   isDemo?: boolean;
   isSuperAdmin?: boolean;
+  impersonatedBySuperAdmin?: boolean;
+  superAdminEmail?: string;
 }
 
 export async function createSessionToken(payload: SessionPayload): Promise<string> {

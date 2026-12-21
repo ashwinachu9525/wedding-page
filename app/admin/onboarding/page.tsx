@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Sparkles, Heart, Calendar, MapPin, RefreshCw, CheckCircle2, ArrowRight, User } from "lucide-react";
+import { Sparkles, Heart, Calendar, MapPin, RefreshCw, CheckCircle2, ArrowRight, User, ShieldCheck, ArrowLeft } from "lucide-react";
 import { WeddingDatePicker } from "@/components/ui/date-picker";
 import { useSession } from "@/hooks/useSession";
 
@@ -18,6 +18,24 @@ export default function OnboardingPage() {
   const [venueName, setVenueName] = useState("Umaid Bhawan Palace, Jaipur");
   const [generatedSlug, setGeneratedSlug] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [exitingImpersonation, setExitingImpersonation] = useState(false);
+
+  const handleReturnToSuperAdmin = async () => {
+    setExitingImpersonation(true);
+    try {
+      const res = await fetch("/api/super-admin/impersonate", { method: "DELETE" });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        window.location.href = data.redirectTo || "/super-admin";
+        return;
+      }
+      toast.error(data.error || "Failed to return to Super Admin");
+    } catch {
+      toast.error("Failed to return to Super Admin");
+    } finally {
+      setExitingImpersonation(false);
+    }
+  };
 
   useEffect(() => {
     if (loading) return;
@@ -129,6 +147,25 @@ export default function OnboardingPage() {
   return (
     <div className="min-h-screen bg-[#1F1D1A] text-[#FAF8F5] flex flex-col items-center justify-center p-4 sm:p-8 font-sans">
       <div className="max-w-2xl w-full bg-[#2A2723] border border-[#D4AF37]/40 p-8 sm:p-12 rounded-sm shadow-2xl space-y-8 animate-fade-in">
+        {user?.impersonatedBySuperAdmin && (
+          <div className="bg-amber-950/90 border border-amber-500/60 text-amber-100 px-4 py-2.5 rounded-sm flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>
+                <strong>Super Admin Mode:</strong> Onboarding <span className="underline">{user.name || user.email}</span>
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleReturnToSuperAdmin}
+              disabled={exitingImpersonation}
+              className="bg-amber-500 hover:bg-amber-400 text-gray-950 px-3 py-1 rounded-xs text-[11px] font-bold uppercase tracking-wider shrink-0 flex items-center gap-1 disabled:opacity-50"
+            >
+              <ArrowLeft className="w-3 h-3" />
+              <span>{exitingImpersonation ? "Returning..." : "Return to Super Admin"}</span>
+            </button>
+          </div>
+        )}
         <div className="text-center space-y-3">
           <div className="w-14 h-14 mx-auto rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/30 flex items-center justify-center text-[#D4AF37] shadow-inner">
             <Heart className="w-7 h-7 fill-[#D4AF37]" />

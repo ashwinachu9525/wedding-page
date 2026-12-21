@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPrismaClient } from "../../../../lib/prisma";
-import { createSessionToken, SESSION_COOKIE, SessionPayload } from "../../../../lib/session";
+import { createSessionToken, getSessionFromRequest, SESSION_COOKIE, SessionPayload } from "../../../../lib/session";
 import nodemailer from "nodemailer";
 import bcrypt from "bcryptjs";
 import { logEmail } from "@/lib/email-logger";
@@ -139,6 +139,7 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      const currentSession = await getSessionFromRequest(req);
       const onboarded = !!firstInvite;
       const payload: SessionPayload = {
         id: user.id,
@@ -148,6 +149,12 @@ export async function POST(req: NextRequest) {
         provider: user.provider || "credentials",
         slug: firstInvite?.slug || undefined,
         onboarded,
+        ...(currentSession?.impersonatedBySuperAdmin
+          ? {
+              impersonatedBySuperAdmin: true,
+              superAdminEmail: currentSession.superAdminEmail,
+            }
+          : {}),
       };
       const token = await createSessionToken(payload);
       return setCookieResponse({ success: true, user: payload }, token);

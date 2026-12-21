@@ -35,6 +35,7 @@ import {
   Eye,
   Mail,
   RefreshCw,
+  SlidersHorizontal,
 } from "lucide-react";
 
 interface UserRecord {
@@ -68,6 +69,7 @@ export default function SuperAdminPage() {
   const [loginUser, setLoginUser] = useState("");
   const [loginPass, setLoginPass] = useState("");
   const [loadingAuth, setLoadingAuth] = useState(false);
+  const [configuringUserId, setConfiguringUserId] = useState<string | null>(null);
 
   const [usersList, setUsersList] = useState<UserRecord[]>(INITIAL_DEMO_USERS);
   const [searchQuery, setSearchQuery] = useState("");
@@ -515,6 +517,28 @@ export default function SuperAdminPage() {
         return u;
       })
     );
+  };
+
+  const handleConfigureUserStudio = async (u: UserRecord) => {
+    setConfiguringUserId(u.id);
+    try {
+      const res = await fetch("/api/super-admin/impersonate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: u.id }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.error(data.error || "Failed to open user's Couple Studio");
+        setConfiguringUserId(null);
+        return;
+      }
+      toast.success(`Entering Couple Studio as ${u.name || u.email}`);
+      window.location.href = data.redirectTo || "/admin";
+    } catch {
+      toast.error("Failed to open user's Couple Studio");
+      setConfiguringUserId(null);
+    }
   };
 
   const handleDeleteUser = async (id: string, name: string) => {
@@ -1498,6 +1522,17 @@ export default function SuperAdminPage() {
                       </td>
                       <td className="py-4 px-4 text-right">
                         <div className="flex items-center justify-end gap-2">
+                          {/* Configure User Couple Studio */}
+                          <button
+                            onClick={() => handleConfigureUserStudio(u)}
+                            disabled={configuringUserId === u.id}
+                            title="Configure Couple Studio on behalf of this user"
+                            className="px-2.5 py-1.5 bg-indigo-950/80 hover:bg-indigo-900 text-indigo-300 hover:text-white rounded-xs text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 transition-colors border border-indigo-700/70 disabled:opacity-50"
+                          >
+                            <SlidersHorizontal className="w-3 h-3 text-indigo-400" />
+                            <span>{configuringUserId === u.id ? "Opening..." : "Configure Studio"}</span>
+                          </button>
+
                           {/* Reset Views Button */}
                           <button
                             onClick={() => handleResetUserViews(u.id, u.username, u.name)}

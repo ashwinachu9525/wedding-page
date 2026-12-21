@@ -16,6 +16,8 @@ export interface SessionUser {
   onboarded?: boolean;
   isDemo?: boolean;
   isSuperAdmin?: boolean;
+  impersonatedBySuperAdmin?: boolean;
+  superAdminEmail?: string;
   partnerUserId?: string | null;
   partnerEmail?: string | null;
   partnerUser?: { name?: string | null; email?: string | null } | null;
