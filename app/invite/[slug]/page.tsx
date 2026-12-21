@@ -487,6 +487,7 @@ function InviteLandingContent() {
         withRegards={withRegards || undefined}
         accentClass={styles.accent}
         headingType={fontPairing.headingType}
+        isProUser={Boolean(invite.isProUser)}
       />
 
       {/* Interactive RSVP Dialog Modal */}

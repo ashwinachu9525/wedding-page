@@ -18,6 +18,7 @@ interface FooterSectionProps {
   withRegards?: string;
   accentClass?: string;
   headingType?: "script" | "serif" | "modern";
+  isProUser?: boolean;
 }
 
 export function FooterSection({
@@ -27,6 +28,7 @@ export function FooterSection({
   withRegards,
   accentClass = "text-[#D4AF37]",
   headingType,
+  isProUser = false,
 }: FooterSectionProps) {
   const hasWithRegards = !!withRegards?.trim();
 
@@ -80,22 +82,32 @@ export function FooterSection({
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-6 text-xs uppercase tracking-widest pt-2">
-            <Link href="/" className="hover:underline">VivahaLuxe Platform</Link>
-            <Link href="/admin" className="hover:underline">Couple Studio</Link>
-            <a
-              href="https://wa.me/917012406453"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-emerald-600 font-bold hover:underline inline-flex items-center gap-1"
-            >
-              <MessageCircle className="w-3.5 h-3.5" />
-              <span>WhatsApp Concierge (+91 7012406453)</span>
-            </a>
-          </div>
+          {!isProUser && (
+            <div className="flex flex-wrap items-center justify-center gap-6 text-xs uppercase tracking-widest pt-2">
+              <Link href="/" className="hover:underline">VivahaLuxe Platform</Link>
+              <Link href="/admin" className="hover:underline">Couple Studio</Link>
+              <a
+                href="https://wa.me/917012406453"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-600 font-bold hover:underline inline-flex items-center gap-1"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>WhatsApp Concierge (+91 7012406453)</span>
+              </a>
+            </div>
+          )}
 
           <p className="text-[10px] uppercase tracking-[0.3em] opacity-60 pt-4">
-            Powered by VivahaLuxe • Free Luxury Digital Wedding SaaS Architecture
+            <a
+              href="https://vivahaluxe.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline"
+            >
+              Powered by VivahaLuxe
+            </a>
+            {!isProUser && " • Free Luxury Digital Wedding SaaS Architecture"}
           </p>
         </div>
 
