@@ -183,8 +183,16 @@ export function Hero({
                 <path d="M10,20 Q30,5 60,20 T110,20 M30,28 Q60,10 90,28 M50,35 Q60,25 70,35" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" />
               </svg>
             </div>
-            <p className="text-[28px] uppercase tracking-[0.25em] text-[#E6C280]/85 font-semibold mb-2">
-              بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+            <p
+              dir="rtl"
+              lang="ar"
+              style={{ fontFamily: "'Amiri', serif" }}
+              className="text-3xl sm:text-4xl text-[#E6C280] font-normal leading-relaxed mb-1"
+            >
+              بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ
+            </p>
+            <p className="text-[11px] tracking-[0.22em] text-[#E6C280]/85 font-sans mb-3">
+              Bismillahi Rahmani Raheem
             </p>
             <p className="text-[11px] italic tracking-wide opacity-80 max-w-md mx-auto mb-6">
               &quot;With the blessings of Allah, we joyfully invite you to the marriage ceremony of&quot;
@@ -207,10 +215,15 @@ export function Hero({
                 <circle cx="50" cy="50" r="10" fill="#C89D54" stroke="none" />
               </svg>
             </div>
-            <p className="text-2xl sm:text-3xl text-[#8C3B2B] font-semibold mb-2">
-              بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+            <p
+              dir="rtl"
+              lang="ar"
+              style={{ fontFamily: "'Amiri', serif" }}
+              className="text-3xl sm:text-4xl text-[#C89D54] font-normal leading-relaxed mb-1"
+            >
+              بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ
             </p>
-            <p className="text-[10px] uppercase tracking-[0.28em] text-[#C89D54] font-bold mb-1">
+            <p className="text-[11px] tracking-[0.22em] text-[#8C3B2B] font-sans font-medium mb-2">
               Bismillahi Rahmani Raheem
             </p>
             <p className="text-[11px] italic tracking-wide opacity-80 max-w-md mx-auto mb-5">
@@ -251,8 +264,16 @@ export function Hero({
                 <path d="M46 80h8v10h-8z" fill="#E0B04F" />
               </svg>
             </div>
-            <p className="text-2xl sm:text-3xl text-[#E0B04F] font-semibold mb-2">
-              بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+            <p
+              dir="rtl"
+              lang="ar"
+              style={{ fontFamily: "'Amiri', serif" }}
+              className="text-3xl sm:text-4xl text-[#E0B04F] font-normal leading-relaxed mb-1"
+            >
+              بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ
+            </p>
+            <p className="text-[11px] tracking-[0.22em] text-[#E0B04F]/85 font-sans mb-3">
+              Bismillahi Rahmani Raheem
             </p>
             <span className="inline-block px-3 py-1 bg-[#2EC4B6]/15 border border-[#2EC4B6]/40 text-[#2EC4B6] text-[10px] uppercase tracking-[0.26em] font-bold mb-4">
               Imperial Nikah Celebration
