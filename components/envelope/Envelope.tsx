@@ -147,19 +147,12 @@ export const Envelope: React.FC<EnvelopeProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isRevealed, setIsRevealed] = useState(false);
-  const [shouldShow, setShouldShow] = useState(false);
   const { triggerSidePoppers } = useConfetti();
 
   useEffect(() => {
-    if (!enableEnvelope) {
-      setShouldShow(false);
-      return;
-    }
-    const hasOpenedBefore = localStorage.getItem("envelope_opened");
-    if (!hasOpenedBefore) {
-      setShouldShow(true);
-    }
-  }, [enableEnvelope]);
+    setIsOpen(false);
+    setIsRevealed(false);
+  }, [enableEnvelope, template]);
 
   const handleOpen = () => {
     if (isOpen) return;
@@ -169,19 +162,20 @@ export const Envelope: React.FC<EnvelopeProps> = ({
     // Give time for the luxurious 3D card extraction & flap sequence before transition
     setTimeout(() => {
       setIsRevealed(true);
-      localStorage.setItem("envelope_opened", "true");
     }, 2800);
   };
 
-  if (!enableEnvelope || !shouldShow || isRevealed) {
+  if (!enableEnvelope) {
     return <>{children}</>;
   }
 
   const cfg = TEMPLATES[template] || TEMPLATES["classic-gold"];
 
   return (
-    <AnimatePresence>
-      {!isRevealed && (
+    <>
+      {children}
+      <AnimatePresence>
+        {!isRevealed && (
         <motion.div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-md overflow-hidden p-4 sm:p-6"
           exit={{ opacity: 0, scale: 1.05 }}
@@ -318,5 +312,6 @@ export const Envelope: React.FC<EnvelopeProps> = ({
         </motion.div>
       )}
     </AnimatePresence>
+    </>
   );
 };

@@ -12,7 +12,8 @@ export const useConfetti = () => {
         angle: 60,
         spread: 55,
         origin: { x: 0, y: 0.8 },
-        colors: ["#D4AF37", "#FF9933", "#FFFFFF", "#E6C280"]
+        colors: ["#D4AF37", "#FF9933", "#FFFFFF", "#E6C280"],
+        zIndex: 9999,
       });
       // and launch a few from the right edge
       confetti({
@@ -20,7 +21,8 @@ export const useConfetti = () => {
         angle: 120,
         spread: 55,
         origin: { x: 1, y: 0.8 },
-        colors: ["#D4AF37", "#FF9933", "#FFFFFF", "#E6C280"]
+        colors: ["#D4AF37", "#FF9933", "#FFFFFF", "#E6C280"],
+        zIndex: 9999,
       });
 
       if (Date.now() < end) {
