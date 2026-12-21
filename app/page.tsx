@@ -572,6 +572,110 @@ export default function VivahaLuxeHomepage() {
         </div>
 
 
+        {/* Free vs Paid Pricing & Feature Comparison */}
+        <section id="pricing-compare" className="space-y-8 pt-8 border-t border-[#E8E2D9]">
+          <div className="text-center space-y-2 max-w-2xl mx-auto">
+            <div className="inline-flex items-center gap-2 bg-[#E8E2D9]/60 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest text-[#55514C]">
+              <Crown className="w-3.5 h-3.5 text-[#D4AF37]" />
+              <span>Simple, Transparent Plans</span>
+            </div>
+            <h2 className="font-serif text-3xl sm:text-4xl text-[#22201E]">Free vs Paid Royal Pro</h2>
+            <p className="text-xs sm:text-sm text-[#66625D]">
+              Start designing for free forever, or unlock the complete ad-free Royal Pro suite for a one-time ₹499 fee.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto text-left">
+            {/* Free Plan */}
+            <div className="bg-white border border-[#E8E2D9] rounded-sm p-6 sm:p-8 shadow-sm flex flex-col justify-between space-y-6">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 bg-[#FAF8F5] border border-[#E8E2D9] text-[#55514C] rounded-xs">
+                    Free Forever
+                  </span>
+                  <span className="font-serif text-3xl font-bold text-[#22201E]">₹0</span>
+                </div>
+                <div>
+                  <h3 className="font-serif text-2xl font-bold text-[#22201E]">Basic Elegance</h3>
+                  <p className="text-xs text-[#66625D] mt-1">Great for creating &amp; sharing a quick digital wedding invite.</p>
+                </div>
+                <ul className="space-y-2.5 text-xs border-t border-[#E8E2D9] pt-4">
+                  <li className="flex items-center gap-2.5 text-[#55514C]">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                    <span>Custom <code className="text-[11px]">/invite/your-slug</code> URL &amp; QR code</span>
+                  </li>
+                  <li className="flex items-center gap-2.5 text-[#55514C]">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                    <span>Standard themes &amp; basic RSVP tracking</span>
+                  </li>
+                  <li className="flex items-center gap-2.5 text-[#55514C]">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                    <span>Includes Adsterra ads &amp; &ldquo;Powered by VivahaLuxe • Free&rdquo; badge</span>
+                  </li>
+                  <li className="flex items-center gap-2.5 text-gray-400 line-through">
+                    <X className="w-4 h-4 text-red-400 shrink-0" />
+                    <span>Ad-Free &amp; Watermark-Free experience</span>
+                  </li>
+                  <li className="flex items-center gap-2.5 text-gray-400 line-through">
+                    <X className="w-4 h-4 text-red-400 shrink-0" />
+                    <span>Custom Domain, AI Card Scanner &amp; WhatsApp Gateway</span>
+                  </li>
+                </ul>
+              </div>
+              <Link
+                href="/auth/register"
+                className="block w-full text-center py-3 border-2 border-[#22201E] text-[#22201E] hover:bg-[#22201E] hover:text-white text-xs font-bold uppercase tracking-widest rounded-xs transition-colors"
+              >
+                Start Free
+              </Link>
+            </div>
+
+            {/* Paid Plan */}
+            <div className="bg-gradient-to-b from-[#112A21] to-[#1A3A2F] text-white border border-[#D4AF37]/50 rounded-sm p-6 sm:p-8 shadow-xl flex flex-col justify-between space-y-6 relative">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 bg-[#D4AF37] text-[#112A21] rounded-xs">
+                    One-Time Payment
+                  </span>
+                  <span className="font-serif text-3xl font-bold text-[#D4AF37]">₹499</span>
+                </div>
+                <div>
+                  <h3 className="font-serif text-2xl font-bold text-[#FAF8F5]">Royal Pro Suite</h3>
+                  <p className="text-xs text-[#A3C1B4] mt-1">Pay once — unlock every luxury feature with zero ads.</p>
+                </div>
+                <ul className="space-y-2.5 text-xs border-t border-white/15 pt-4">
+                  <li className="flex items-center gap-2.5 text-[#FAF8F5]">
+                    <CheckCircle2 className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                    <span>All 24+ Cultural &amp; Luxury Themes (Hindu, Christian, Arabic &amp; Glass)</span>
+                  </li>
+                  <li className="flex items-center gap-2.5 text-[#FAF8F5]">
+                    <CheckCircle2 className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                    <span><strong>100% Ad-Free</strong> &amp; Watermark-Free invitation &amp; Studio</span>
+                  </li>
+                  <li className="flex items-center gap-2.5 text-[#FAF8F5]">
+                    <CheckCircle2 className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                    <span>Custom Domain Connection (e.g. <em>yourwedding.com</em>)</span>
+                  </li>
+                  <li className="flex items-center gap-2.5 text-[#FAF8F5]">
+                    <CheckCircle2 className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                    <span>Google Gemini Pro AI Card Scanner &amp; WhatsApp Gateway</span>
+                  </li>
+                  <li className="flex items-center gap-2.5 text-[#FAF8F5]">
+                    <CheckCircle2 className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                    <span>18+ Royal Fonts &amp; Advanced RSVP CSV Exports</span>
+                  </li>
+                </ul>
+              </div>
+              <Link
+                href="/pricing"
+                className="block w-full text-center py-3 bg-[#D4AF37] hover:bg-[#E6C35C] text-[#112A21] text-xs font-bold uppercase tracking-widest rounded-xs transition-colors shadow-lg"
+              >
+                Upgrade to Royal Pro — ₹499
+              </Link>
+            </div>
+          </div>
+        </section>
+
         {/* Quick Portal Access Grid (SUPER ADMIN DETAILS COMPLETELY REMOVED) */}
         <div className="space-y-6 text-left pt-8 border-t border-[#E8E2D9]">
           <div className="text-center">

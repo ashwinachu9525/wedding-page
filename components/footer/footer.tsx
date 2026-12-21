@@ -95,7 +95,7 @@ export function FooterSection({
           </div>
 
           <p className="text-[10px] uppercase tracking-[0.3em] opacity-60 pt-4">
-            Powered by VivahaLuxe • Luxury Digital Wedding SaaS Architecture
+            Powered by VivahaLuxe • Free Luxury Digital Wedding SaaS Architecture
           </p>
         </div>
 
