@@ -12,16 +12,34 @@ export function GlobalMaintenanceBanner() {
   const [alertText, setAlertText] = useState("");
 
   useEffect(() => {
-    const fetchMaintenanceStatus = async () => {
+    const applyConfig = (config: any) => {
+      setMaintenanceMode(Boolean(config.maintenanceMode));
+      setMaintenanceText(config.maintenanceText || "");
+      setMaintenanceDate(config.maintenanceDate || "");
+      setAlertEnabled(Boolean(config.alertEnabled));
+      setAlertText(config.alertText || "");
+    };
+
+    const fetchMaintenanceStatus = async (bypassCache = false) => {
       try {
-        const res = await fetch("/api/system-config", { cache: "no-store" });
+        if (!bypassCache) {
+          const cached = sessionStorage.getItem("vivaha_system_config_cache");
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Date.now() - parsed.ts < 60_000 && parsed.config) {
+              applyConfig(parsed.config);
+              return;
+            }
+          }
+        }
+        const res = await fetch("/api/system-config");
         const data = await res.json();
         if (data.success && data.config) {
-          setMaintenanceMode(data.config.maintenanceMode);
-          setMaintenanceText(data.config.maintenanceText || "");
-          setMaintenanceDate(data.config.maintenanceDate || "");
-          setAlertEnabled(data.config.alertEnabled);
-          setAlertText(data.config.alertText || "");
+          applyConfig(data.config);
+          sessionStorage.setItem(
+            "vivaha_system_config_cache",
+            JSON.stringify({ ts: Date.now(), config: data.config })
+          );
         }
       } catch (e) {
         console.error("Failed to fetch maintenance status", e);
@@ -30,12 +48,13 @@ export function GlobalMaintenanceBanner() {
 
     // Initial check
     fetchMaintenanceStatus();
-    
+
     // Custom event for same-tab updates (from Super Admin)
-    window.addEventListener("vivaha_maintenance_updated", fetchMaintenanceStatus);
+    const handleUpdate = () => fetchMaintenanceStatus(true);
+    window.addEventListener("vivaha_maintenance_updated", handleUpdate);
 
     return () => {
-      window.removeEventListener("vivaha_maintenance_updated", fetchMaintenanceStatus);
+      window.removeEventListener("vivaha_maintenance_updated", handleUpdate);
     };
   }, []);
 

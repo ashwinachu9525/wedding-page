@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, Suspense } from "react";
+import dynamic from "next/dynamic";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { getInvitationBySlug, InvitationData } from "@/lib/mock-storage";
@@ -11,14 +12,15 @@ import { Navbar } from "@/components/navbar/navbar";
 import { Hero } from "@/components/hero/hero";
 import { Story, parseStory, type StoryData } from "@/components/story/story";
 import { EventSection } from "@/components/event/event";
-import { GallerySection } from "@/components/gallery/gallery";
-import { FooterSection } from "@/components/footer/footer";
-import { RSVPModal } from "@/components/rsvp/rsvp-modal";
-import { GiftRegistryModal } from "@/components/registry/gift-registry-modal";
 import { WeddingJsonLd } from "@/components/seo/json-ld";
-import AdBanner from "@/components/AdBanner";
 import { Envelope, EnvelopeTemplate } from "@/components/envelope/Envelope";
-import { LoveTouchEffects } from "@/components/effects/love-touch-effects";
+
+const GallerySection = dynamic(() => import("@/components/gallery/gallery").then((m) => m.GallerySection));
+const FooterSection = dynamic(() => import("@/components/footer/footer").then((m) => m.FooterSection));
+const RSVPModal = dynamic(() => import("@/components/rsvp/rsvp-modal").then((m) => m.RSVPModal), { ssr: false });
+const GiftRegistryModal = dynamic(() => import("@/components/registry/gift-registry-modal").then((m) => m.GiftRegistryModal), { ssr: false });
+const AdBanner = dynamic(() => import("@/components/AdBanner"), { ssr: false });
+const LoveTouchEffects = dynamic(() => import("@/components/effects/love-touch-effects").then((m) => m.LoveTouchEffects), { ssr: false });
 
 type ThemeKey =
   | "alabaster"

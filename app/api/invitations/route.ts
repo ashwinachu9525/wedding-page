@@ -42,27 +42,14 @@ export async function GET(req: Request) {
             .map(e => e!.trim().toLowerCase());
 
           if (emailsToCheck.length > 0) {
-            // Ensure table exists before querying
-            await prisma.$executeRawUnsafe(`
-              CREATE TABLE IF NOT EXISTS vivaha_pro_payments (
-                id SERIAL PRIMARY KEY,
-                tx_id TEXT UNIQUE,
-                user_email TEXT,
-                status TEXT DEFAULT 'Approved & Active',
-                plan TEXT DEFAULT 'PRO',
-                created_at TIMESTAMPTZ DEFAULT NOW()
-              )
-            `);
-            for (const email of emailsToCheck) {
-              const rows: any[] = await prisma.$queryRawUnsafe(
-                `SELECT tx_id FROM vivaha_pro_payments WHERE user_email = $1 AND status = 'Approved & Active' LIMIT 1`,
-                email
-              );
-              if (Array.isArray(rows) && rows.length > 0) {
-                isProUser = true;
-                break;
-              }
-            }
+            const activePro = await prisma.proPayment.findFirst({
+              where: {
+                userEmail: { in: emailsToCheck },
+                status: "Approved & Active",
+              },
+              select: { id: true },
+            });
+            isProUser = Boolean(activePro);
           }
         } catch (proErr) {
           console.warn("[isProUser check failed]", proErr);
