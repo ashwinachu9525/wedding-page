@@ -1598,7 +1598,7 @@ export default function AdminPage() {
     const params = new URLSearchParams();
     if (guestNameInput.trim()) params.set("g", guestNameInput.trim());
     if (inviteNoteInput.trim()) params.set("n", inviteNoteInput.trim());
-    if (cardTheme && cardTheme !== inviteTheme) params.set("t", cardTheme);
+    if (cardTheme) params.set("t", cardTheme);
     const qs = params.toString();
     const base = configuredUrl || `${cleanDomain}/invite/${slugInput}`;
     return qs ? `${base}${configuredUrl ? "/" : ""}?${qs}` : base;
@@ -3889,6 +3889,16 @@ export default function AdminPage() {
                     <div className="absolute inset-3 border border-current/15 pointer-events-none rounded-2xs" />
 
                     <div className="relative z-10 space-y-6">
+                      {["arabic_royal", "arabic_andalus", "arabic_desert", "arabic_ottoman", "arabic_mashrabiya"].includes(cardTheme) && (
+                        <div className="space-y-1">
+                          <p dir="rtl" lang="ar" style={{ fontFamily: "'Amiri', serif" }} className="text-2xl opacity-90">
+                            {cardTheme === "arabic_desert" ? "بَارَكَ اللَّهُ لَكُمَا" : "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ"}
+                          </p>
+                          <p className="text-[9px] tracking-[0.25em] uppercase opacity-75">
+                            {cardTheme === "arabic_desert" ? "May Allah Bless Your Union" : "Bismillahi Rahmani Raheem"}
+                          </p>
+                        </div>
+                      )}
                       <div className="text-[10px] uppercase tracking-[0.35em] text-current/70">
                         The Wedding Celebration
                       </div>
@@ -3906,9 +3916,11 @@ export default function AdminPage() {
                         </p>
                       </div>
 
-                      <p className="font-serif italic text-sm sm:text-base leading-relaxed text-current/90 px-2">
-                        &ldquo;{inviteNoteInput}&rdquo;
-                      </p>
+                      {inviteNoteInput.trim() && (
+                        <p className="font-serif italic text-sm sm:text-base leading-relaxed text-current/90 px-2">
+                          &ldquo;{inviteNoteInput}&rdquo;
+                        </p>
+                      )}
 
                       <div className="text-xs uppercase tracking-[0.2em] space-y-1 pt-2">
                         <p className="font-semibold">{weddingDateDisplay}</p>
