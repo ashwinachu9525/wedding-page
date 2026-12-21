@@ -15,6 +15,7 @@ interface NavbarProps {
   names?: string;
   coupleNames?: string;
   musicUrl?: string;
+  enableMusicAutoplay?: boolean;
   onOpenRSVP: () => void;
   accentClass?: string;
   buttonClass?: string;
@@ -27,6 +28,7 @@ export function Navbar({
   names = "",
   coupleNames = names,
   musicUrl = "",
+  enableMusicAutoplay = false,
   onOpenRSVP,
   accentClass = "text-[#D4AF37]",
   buttonClass = "bg-[#22201E] text-white hover:bg-[#3A3632]",
@@ -39,6 +41,7 @@ export function Navbar({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const userPausedRef = useRef(false);
 
   // Animate music waveform bars
   const [waveActive, setWaveActive] = useState(false);
@@ -46,12 +49,51 @@ export function Navbar({
     setWaveActive(isPlayingMusic && !isMuted);
   }, [isPlayingMusic, isMuted]);
 
+  const playableAudioUrl = getPlayableMediaUrl(musicUrl);
+
+  // Auto-play background music when enabled by couple (with first-interaction fallback for mobile browsers)
+  useEffect(() => {
+    if (!enableMusicAutoplay || !playableAudioUrl || !audioRef.current) return;
+    userPausedRef.current = false;
+    const audio = audioRef.current;
+
+    const cleanup = () => {
+      document.removeEventListener("pointerdown", onFirstInteraction);
+      document.removeEventListener("keydown", onFirstInteraction);
+    };
+
+    const tryAutoPlay = () => {
+      if (userPausedRef.current || !audioRef.current) return;
+      audioRef.current
+        .play()
+        .then(() => {
+          setIsPlayingMusic(true);
+          cleanup();
+        })
+        .catch(() => {
+          // Browser blocked unmuted autoplay — start on first user tap/click
+        });
+    };
+
+    function onFirstInteraction() {
+      tryAutoPlay();
+    }
+
+    tryAutoPlay();
+    document.addEventListener("pointerdown", onFirstInteraction, { passive: true });
+    document.addEventListener("keydown", onFirstInteraction, { passive: true });
+
+    return cleanup;
+  }, [enableMusicAutoplay, playableAudioUrl]);
+
   const toggleAudio = () => {
     if (!audioRef.current || !musicUrl) return;
     if (isPlayingMusic) {
+      userPausedRef.current = true;
       audioRef.current.pause();
       setIsPlayingMusic(false);
     } else {
+      userPausedRef.current = false;
       const audio = audioRef.current;
       audio.muted = isMuted;
       const attemptPlay = () => {
@@ -112,8 +154,6 @@ export function Navbar({
     }
   };
 
-  const playableAudioUrl = getPlayableMediaUrl(musicUrl);
-
   // Extract a friendly track name from URL
   const trackName = (() => {
     if (!musicUrl) return "Background Music";
@@ -128,17 +168,19 @@ export function Navbar({
   })();
 
   return (
-    <header className="sticky top-0 z-40 bg-current/5 backdrop-blur-md border-b border-current/10 px-4 sm:px-8 py-4 transition-colors duration-500">
+    <header className="sticky top-0 z-40 bg-current/5 backdrop-blur-md border-b border-current/10 px-3 sm:px-8 py-2.5 sm:py-4 transition-colors duration-500">
       {playableAudioUrl && <audio ref={audioRef} src={playableAudioUrl} preload="auto" loop />}
 
-      <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
         {/* Couple Names / Logo */}
         <Link
           href="#hero"
-          className={`font-serif tracking-widest flex items-center gap-2 hover:opacity-80 transition-opacity ${headingType === "script" ? "font-normal text-2xl sm:text-3xl" : "text-lg sm:text-xl uppercase font-light"}`}
+          className={`min-w-0 flex-1 md:flex-initial font-serif flex items-center gap-1.5 sm:gap-2 hover:opacity-80 transition-opacity ${headingType === "script" ? "font-normal text-lg sm:text-3xl" : "text-xs sm:text-xl uppercase font-light tracking-wider sm:tracking-widest"}`}
         >
-          <Sparkles className={`w-4 h-4 ${accentClass}`} />
-          <CoupleNameDisplay names={coupleNames} headingType={headingType} multiLine={false} />
+          <Sparkles className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${accentClass}`} />
+          <span className="truncate block">
+            <CoupleNameDisplay names={coupleNames} headingType={headingType} multiLine={false} />
+          </span>
         </Link>
 
         {/* Navigation Anchor Links */}
@@ -152,11 +194,11 @@ export function Navbar({
         </nav>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
 
           {/* ── Music Mini-Player ── */}
           {musicUrl && (
-            <div className={`flex items-center gap-1.5 rounded-full border border-current/25 px-2.5 py-1.5 transition-all ${isPlayingMusic ? "bg-current/10" : ""}`}>
+            <div className={`flex items-center gap-1 sm:gap-1.5 rounded-full border border-current/25 px-2 py-1 sm:px-2.5 sm:py-1.5 transition-all ${isPlayingMusic ? "bg-current/10" : ""}`}>
               {/* Animated Waveform */}
               {isPlayingMusic && (
                 <div className="hidden sm:flex items-end gap-[3px] h-4 mr-1" aria-hidden>
@@ -219,19 +261,20 @@ export function Navbar({
           {/* ── RSVP Button ── */}
           <button
             onClick={onOpenRSVP}
-            className={`px-4.5 py-2 sm:px-6 sm:py-2.5 rounded-xs text-xs uppercase tracking-widest font-bold shadow-md transition-transform active:scale-95 flex items-center gap-1.5 ${buttonClass}`}
+            className={`px-2.5 py-1.5 sm:px-6 sm:py-2.5 rounded-xs text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-widest font-bold shadow-md transition-transform active:scale-95 flex items-center gap-1 sm:gap-1.5 whitespace-nowrap ${buttonClass}`}
           >
-            <Send className="w-3.5 h-3.5" />
+            <Send className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
             <span className="hidden sm:inline">Will You Attend?</span>
             <span className="sm:hidden">Attend?</span>
           </button>
 
           {/* Mobile Menu Toggle */}
           <button
-            className="md:hidden p-2 ml-1"
+            className="md:hidden p-1.5 sm:p-2"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label="Toggle navigation menu"
           >
-            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {isMobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
           </button>
         </div>
       </div>

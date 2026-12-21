@@ -390,6 +390,7 @@ function InviteLandingContent() {
       <Navbar
         coupleNames={invite.coupleNames}
         musicUrl={invite.musicUrl}
+        enableMusicAutoplay={Boolean((invite as any).enableMusicAutoplay)}
         onOpenRSVP={handleOpenRSVP}
         accentClass={styles.accent}
         buttonClass={styles.buttonBg}

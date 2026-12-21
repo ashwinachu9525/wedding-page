@@ -72,6 +72,7 @@ model Invitation {
   heroBgType    String       @default("image") // "image" or "video"
   heroBgUrl     String?      // uploaded S3/R2 URL or external URL
   musicUrl      String?
+  enableMusicAutoplay Boolean @default(false)
   isPublished   Boolean      @default(true)
   viewCount            Int              @default(0)
   eventsJson           String           @default("[{\"name\":\"Haldi & Mehendi\",\"time\":\"Nov 20, 4:00 PM\",\"venue\":\"Tamarind Tree Gardens\"},{\"name\":\"Muhurtham Ceremony\",\"time\":\"Nov 21, 9:30 AM\",\"venue\":\"Tamarind Tree Main Hall\"},{\"name\":\"Grand Reception Gala\",\"time\":\"Nov 22, 7:00 PM\",\"venue\":\"The Leela Palace Ballroom\"}]")
@@ -88,6 +89,7 @@ model Invitation {
   loveTouchIntensity   String           @default("medium")
   rsvpDeadline         String?          // Optional RSVP cutoff/end date (ISO string e.g. 2026-10-31T23:59:59)
   customDomain         String?          @unique // External purchased domain e.g. sahalandsahala.com
+  customVercelUrl      String?          // Optional standalone Vercel / hosted URL e.g. https://shirin-shiyas.vercel.app
   customDomainStatus   String           @default("PENDING") // PENDING, ACTIVE, ERROR
   customDomainVerifiedAt DateTime?
   createdAt            DateTime         @default(now())

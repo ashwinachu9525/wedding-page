@@ -21,6 +21,7 @@ export interface InvitationData {
   theme: string;
   fontStyle?: string;
   musicUrl?: string;
+  enableMusicAutoplay?: boolean;
   heroBgType?: "image" | "video";
   heroBgUrl?: string;
   timelineJson?: string;
@@ -40,6 +41,7 @@ export interface InvitationData {
   loveTouchIntensity?: string;
   rsvpDeadline?: string;
   customDomain?: string;
+  customVercelUrl?: string;
   customDomainStatus?: "PENDING" | "ACTIVE" | "ERROR";
   customDomainVerifiedAt?: string;
   razorpayKeyId?: string;
@@ -339,6 +341,7 @@ export function saveOrUpdateInvitation(data: Partial<InvitationData> & { slug: s
       theme: data.theme || "alabaster",
       fontStyle: data.fontStyle || "cormorant_bickham",
       musicUrl: data.musicUrl || "",
+      enableMusicAutoplay: Boolean(data.enableMusicAutoplay),
       heroBgType: data.heroBgType || "image",
       heroBgUrl: data.heroBgUrl || "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2070&auto=format&fit=crop",
       timelineJson: data.timelineJson || "[]",
@@ -358,6 +361,7 @@ export function saveOrUpdateInvitation(data: Partial<InvitationData> & { slug: s
       enableEnvelope: Boolean(data.enableEnvelope),
       envelopeTemplate: data.envelopeTemplate || "classic-gold",
       enableLoveTouch: Boolean(data.enableLoveTouch),
+      customVercelUrl: data.customVercelUrl || undefined,
       loveTouchEmojis: data.loveTouchEmojis || "❤️,💕,✨,🌸",
       loveTouchIntensity: data.loveTouchIntensity || "medium",
       rsvpDeadline: data.rsvpDeadline || undefined,

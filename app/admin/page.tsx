@@ -243,6 +243,7 @@ export default function AdminPage() {
 
   // Custom Invitation State
   const [customDomain, setCustomDomain] = useState("https://aswin-and-annapoorna.vercel.app");
+  const [customVercelUrl, setCustomVercelUrl] = useState("");
   const [activePreset, setActivePreset] = useState("rahul-anjali");
   const [slugInput, setSlugInput] = useState("rahul-anjali");
   const [coupleNames, setCoupleNames] = useState("Rahul Sharma & Anjali Mehta");
@@ -427,6 +428,7 @@ export default function AdminPage() {
   const [heroBgType, setHeroBgType] = useState<"image" | "video">("image");
   const [heroBgUrl, setHeroBgUrl] = useState("https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=1974&auto=format&fit=crop");
   const [musicUrl, setMusicUrl] = useState("");
+  const [enableMusicAutoplay, setEnableMusicAutoplay] = useState<boolean>(false);
 
   const [photosList, setPhotosList] = useState<any[]>([]);
   const [photoSrcInput, setPhotoSrcInput] = useState("");
@@ -522,6 +524,7 @@ export default function AdminPage() {
             setWeatherLocation(inv.weatherLocation || "");
             setEnableEnvelope(Boolean(inv.enableEnvelope));
             setEnvelopeTemplate((inv.envelopeTemplate as EnvelopeTemplate) || "classic-gold");
+            setCustomVercelUrl(inv.customVercelUrl || "");
             setEnableLoveTouch(Boolean(inv.enableLoveTouch));
             setLoveTouchEmojis(inv.loveTouchEmojis || "❤️,💕,✨,🌸");
             setLoveTouchIntensity(inv.loveTouchIntensity || "medium");
@@ -545,6 +548,7 @@ export default function AdminPage() {
             if (inv.heroBgUrl) setHeroBgUrl(inv.heroBgUrl);
             if (inv.heroBgType) setHeroBgType(inv.heroBgType);
             if (inv.musicUrl !== undefined) setMusicUrl(inv.musicUrl || "");
+            if (inv.enableMusicAutoplay !== undefined) setEnableMusicAutoplay(Boolean(inv.enableMusicAutoplay));
 
             if (inv.timelineJson) {
               try { setTimelineList(JSON.parse(inv.timelineJson)); } catch (e) {}
@@ -787,15 +791,24 @@ export default function AdminPage() {
     }
   };
 
-  // Auto-generate a default WhatsApp message when slugInput or user names change
+  // Normalize optional custom Vercel URL (e.g. https://shirin-shiyas.vercel.app)
+  const getNormalizedVercelUrl = () => {
+    const raw = customVercelUrl.trim().replace(/\/+$/, "");
+    if (!raw) return "";
+    return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  };
+
+  // Auto-generate a default WhatsApp message when slugInput, customVercelUrl, or user names change
   useEffect(() => {
     if (coupleNames && slugInput) {
-      setWaMessage(`Hello! We are thrilled to invite you to our wedding.\n\n${coupleNames}\n\nPlease view our full invitation and RSVP here:\nhttps://vivahaluxe.com/invite/${slugInput}`);
+      const configuredUrl = getNormalizedVercelUrl();
+      const targetLink = configuredUrl || `https://vivahaluxe.com/invite/${slugInput}`;
+      setWaMessage(`Hello! We are thrilled to invite you to our wedding.\n\n${coupleNames}\n\nPlease view our full invitation and RSVP here:\n${targetLink}`);
     }
     if (!waSelectedImageUrl && heroBgUrl) {
       setWaSelectedImageUrl(heroBgUrl);
     }
-  }, [coupleNames, slugInput, heroBgUrl]);
+  }, [coupleNames, slugInput, heroBgUrl, customVercelUrl]);
 
   const checkWaStatus = async (isBackground: boolean | any = false) => {
     const background = typeof isBackground === "boolean" ? isBackground : false;
@@ -1174,6 +1187,7 @@ export default function AdminPage() {
       if (inv.heroBgUrl) setHeroBgUrl(inv.heroBgUrl);
       if (inv.heroBgType) setHeroBgType(inv.heroBgType);
       if (inv.musicUrl) setMusicUrl(inv.musicUrl);
+      if (inv.enableMusicAutoplay !== undefined) setEnableMusicAutoplay(Boolean(inv.enableMusicAutoplay));
       toast.success(`Loaded settings for /invite/${inv.slug}`);
     }
   };
@@ -1485,6 +1499,7 @@ export default function AdminPage() {
       heroBgType,
       heroBgUrl,
       musicUrl,
+      enableMusicAutoplay,
       timelineJson: JSON.stringify(timelineList),
       eventsJson: JSON.stringify(eventsList),
       faqJson: JSON.stringify(faqList),
@@ -1495,6 +1510,7 @@ export default function AdminPage() {
       weatherLocation,
       enableEnvelope,
       envelopeTemplate,
+      customVercelUrl: getNormalizedVercelUrl() || null,
       enableLoveTouch,
       loveTouchEmojis,
       loveTouchIntensity,
@@ -1579,12 +1595,16 @@ export default function AdminPage() {
 
   // Construct Standalone Digital Card URL
   const getInviteCardUrl = () => {
+    const configuredUrl = getNormalizedVercelUrl();
     const cleanDomain = customDomain.trim().replace(/\/$/, "");
     const params = new URLSearchParams({
       guest: guestNameInput || "Honored Guest",
       note: inviteNoteInput,
       theme: cardTheme,
     });
+    if (configuredUrl) {
+      return `${configuredUrl}/?${params.toString()}`;
+    }
     return `${cleanDomain}/invite/${slugInput}?${params.toString()}`;
   };
 
@@ -1766,7 +1786,7 @@ export default function AdminPage() {
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full lg:w-auto">
             <Link
-              href={`/invite/${slugInput}`}
+              href={getNormalizedVercelUrl() || `/invite/${slugInput}`}
               target="_blank"
               className="flex-1 sm:flex-none justify-center px-3 sm:px-4 py-1.5 sm:py-2 bg-emerald-800 text-white text-[11px] sm:text-xs uppercase tracking-widest hover:bg-emerald-700 transition-colors flex items-center gap-1.5 rounded-xs font-semibold"
             >
@@ -1807,7 +1827,7 @@ export default function AdminPage() {
                 <span className="text-xs sm:text-sm font-serif font-bold text-emerald-800 truncate">{coupleNames}</span>
               </div>
               <p className="text-[10px] sm:text-[11px] text-[#888178] font-mono mt-0.5 truncate">
-                Live Portal: /invite/{slugInput}
+                Live Portal: {getNormalizedVercelUrl() || `/invite/${slugInput}`}
               </p>
             </div>
           </div>
@@ -2254,6 +2274,30 @@ export default function AdminPage() {
                     </div>
                     <p className="text-[10px] text-[#888178] italic">
                       Couples can share this customized link on WhatsApp, Instagram, or printed invitation cards.
+                    </p>
+                  </div>
+
+                  {/* Custom Vercel / Hosted URL Configuration */}
+                  <div className="pt-3 border-t border-[#E8E2D9] space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#55514C]">
+                        Custom Vercel / Hosted Invitation URL (Optional)
+                      </label>
+                      {getNormalizedVercelUrl() && (
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300">
+                          Active Invitation Link
+                        </span>
+                      )}
+                    </div>
+                    <input
+                      type="url"
+                      value={customVercelUrl}
+                      onChange={(e) => setCustomVercelUrl(e.target.value)}
+                      placeholder="e.g. https://shirin-shiyas.vercel.app/"
+                      className="w-full bg-white border border-[#E8E2D9] px-3.5 py-2 text-xs rounded-xs font-mono font-medium focus:border-emerald-600 outline-none"
+                    />
+                    <p className="text-[10px] text-[#888178] leading-relaxed">
+                      If set (e.g. <span className="font-mono">https://shirin-shiyas.vercel.app/</span>), all generated invitation links (WhatsApp, Email, Copy Link, and Preview Live) will use this URL instead of <span className="font-mono">/invite/{slugInput}</span>. Click <strong>Save All Studio Changes</strong> to save to database.
                     </p>
                   </div>
 
@@ -3526,6 +3570,27 @@ export default function AdminPage() {
                         placeholder="Direct URL or auto-filled from Device MP3 upload above"
                         className="w-full bg-white border border-[#E8E2D9] px-3 py-2 text-xs rounded-xs font-mono"
                       />
+                    </div>
+
+                    {/* Song Auto-Play ON / OFF Toggle */}
+                    <div className="p-3.5 bg-white border border-[#E8E2D9] rounded-xs flex items-center justify-between gap-3">
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#3D3A36]">
+                          Song Auto-Play (ON / OFF)
+                        </label>
+                        <p className="text-[11px] text-[#7A746E] mt-0.5">
+                          Automatically start playing the background song when guests open or tap the invitation.
+                        </p>
+                      </div>
+                      <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input
+                          type="checkbox"
+                          checked={enableMusicAutoplay}
+                          onChange={(e) => setEnableMusicAutoplay(e.target.checked)}
+                          className="sr-only peer"
+                        />
+                        <div className="w-11 h-6 bg-[#D1C9BE] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2F2C28]"></div>
+                      </label>
                     </div>
                   </div>
                 </div>
