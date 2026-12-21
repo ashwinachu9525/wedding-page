@@ -939,7 +939,13 @@ export default function AdminPage() {
         method: "POST",
         body: formData,
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: any = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = { error: res.status === 413 ? "File is too large for upload (max 4.5MB per request)." : rawText || "Upload failed" };
+      }
       if (res.ok && data.url) {
         const absoluteUrl = data.url.startsWith("/") ? `${window.location.origin}${data.url}` : data.url;
         setWaSelectedImageUrl(absoluteUrl);
@@ -1177,23 +1183,67 @@ export default function AdminPage() {
     toast.success("Logged out successfully.");
   };
 
-  const uploadFileToStorage = async (file: File, folder: string): Promise<string> => {
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("folder", folder);
-
-    const res = await fetch("/api/upload", {
-      method: "POST",
-      body: formData,
-    });
-
+  const parseUploadResponse = async (res: Response) => {
+    const rawText = await res.text();
+    let data: any = {};
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      if (res.status === 413 || rawText.includes("Request Entity Too Large")) {
+        throw new Error("File is too large for server upload. Please try a smaller file.");
+      }
+      throw new Error(rawText || `Upload failed (${res.status})`);
+    }
     if (!res.ok) {
-      const errData = await res.json();
-      throw new Error(errData.error || "Failed to upload file");
+      throw new Error(data.error || `Failed to upload file (${res.status})`);
+    }
+    return data;
+  };
+
+  const uploadFileToStorage = async (file: File, folder: string): Promise<string> => {
+    const CHUNK_SIZE = 3 * 1024 * 1024; // 3MB chunks stay safely under 4.5MB serverless limits
+
+    if (file.size <= CHUNK_SIZE) {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("folder", folder);
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await parseUploadResponse(res);
+      return data.url;
     }
 
-    const data = await res.json();
-    return data.url;
+    const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+    const uploadId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+    for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
+      const start = chunkIndex * CHUNK_SIZE;
+      const end = Math.min(start + CHUNK_SIZE, file.size);
+      const chunk = file.slice(start, end);
+
+      const formData = new FormData();
+      formData.append("file", chunk, file.name);
+      formData.append("folder", folder);
+      formData.append("uploadId", uploadId);
+      formData.append("chunkIndex", String(chunkIndex));
+      formData.append("totalChunks", String(totalChunks));
+      formData.append("fileName", file.name);
+      formData.append("fileType", file.type || "application/octet-stream");
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await parseUploadResponse(res);
+      if (chunkIndex === totalChunks - 1 && data.url) {
+        return data.url;
+      }
+    }
+
+    throw new Error("Chunked upload completed without returning a file URL");
   };
 
   const deleteFileFromStorage = async (url: string, folder: string) => {

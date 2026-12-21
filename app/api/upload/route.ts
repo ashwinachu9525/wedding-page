@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
-import { writeFileSync, mkdirSync, unlinkSync, existsSync } from "fs";
+import { writeFileSync, mkdirSync, unlinkSync, existsSync, readFileSync, rmSync } from "fs";
 import { join } from "path";
+import { tmpdir } from "os";
 
 // Clean Cloudflare R2 endpoint if it accidentally has a bucket path appended in env variables
 function getCleanS3Endpoint(rawEndpoint?: string): string | undefined {
@@ -52,15 +53,51 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
     const folder = (formData.get("folder") as string) || "general";
+    const uploadId = formData.get("uploadId") as string | null;
+    const chunkIndexRaw = formData.get("chunkIndex") as string | null;
+    const totalChunksRaw = formData.get("totalChunks") as string | null;
+    const originalFileName = (formData.get("fileName") as string | null) || file?.name || "upload.bin";
+    const originalFileType = (formData.get("fileType") as string | null) || file?.type || "application/octet-stream";
 
     if (!file) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+    let buffer: Buffer;
 
-    const fileExtension = file.name.split(".").pop();
+    if (uploadId && chunkIndexRaw !== null && totalChunksRaw !== null) {
+      const chunkIndex = Number(chunkIndexRaw);
+      const totalChunks = Number(totalChunksRaw);
+      const safeId = uploadId.replace(/[^a-zA-Z0-9_-]/g, "");
+      const chunkDir = join(tmpdir(), "vivaha-chunks", safeId);
+      if (!existsSync(chunkDir)) {
+        mkdirSync(chunkDir, { recursive: true });
+      }
+      const chunkBytes = await file.arrayBuffer();
+      writeFileSync(join(chunkDir, `part-${chunkIndex}`), Buffer.from(chunkBytes));
+
+      if (chunkIndex < totalChunks - 1) {
+        return NextResponse.json({ chunkReceived: chunkIndex, totalChunks });
+      }
+
+      const parts: Buffer[] = [];
+      for (let i = 0; i < totalChunks; i++) {
+        const partPath = join(chunkDir, `part-${i}`);
+        if (!existsSync(partPath)) {
+          return NextResponse.json({ error: `Missing upload chunk ${i}` }, { status: 400 });
+        }
+        parts.push(readFileSync(partPath));
+      }
+      buffer = Buffer.concat(parts);
+      try {
+        rmSync(chunkDir, { recursive: true, force: true });
+      } catch {}
+    } else {
+      const bytes = await file.arrayBuffer();
+      buffer = Buffer.from(bytes);
+    }
+
+    const fileExtension = originalFileName.split(".").pop() || "bin";
     const uniqueFileName = `${folder}-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${fileExtension}`;
 
     // 1. If S3 Client is configured, try uploading to S3/R2 bucket with automatic bucket retry and local fallback
@@ -73,7 +110,7 @@ export async function POST(req: NextRequest) {
             Bucket: targetBucket,
             Key: `${folder}/${uniqueFileName}`,
             Body: buffer,
-            ContentType: file.type,
+            ContentType: originalFileType,
           };
           await s3Client.send(new PutObjectCommand(uploadParams));
 
