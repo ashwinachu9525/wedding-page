@@ -235,9 +235,7 @@ export default function AdminPage() {
   const [guestNameInput, setGuestNameInput] = useState("Sri Rajesh Sharma & Family");
   const [guestPhoneInput, setGuestPhoneInput] = useState("");
   const [guestEmailInput, setGuestEmailInput] = useState("rajesh@sharma.in");
-  const [inviteNoteInput, setInviteNoteInput] = useState(
-    "We joyfully invite you and your family to join us as we celebrate our beginning as husband and wife. Your presence and blessings mean the world to us!"
-  );
+  const [inviteNoteInput, setInviteNoteInput] = useState("");
   const [cardTheme, setCardTheme] = useState<ThemeKey>("velvet");
   const [sendingEmail, setSendingEmail] = useState(false);
 
@@ -1593,19 +1591,17 @@ export default function AdminPage() {
     }
   };
 
-  // Construct Standalone Digital Card URL
+  // Construct Short Personalized Digital Card URL
   const getInviteCardUrl = () => {
     const configuredUrl = getNormalizedVercelUrl();
     const cleanDomain = customDomain.trim().replace(/\/$/, "");
-    const params = new URLSearchParams({
-      guest: guestNameInput || "Honored Guest",
-      note: inviteNoteInput,
-      theme: cardTheme,
-    });
-    if (configuredUrl) {
-      return `${configuredUrl}/?${params.toString()}`;
-    }
-    return `${cleanDomain}/invite/${slugInput}?${params.toString()}`;
+    const params = new URLSearchParams();
+    if (guestNameInput.trim()) params.set("g", guestNameInput.trim());
+    if (inviteNoteInput.trim()) params.set("n", inviteNoteInput.trim());
+    if (cardTheme && cardTheme !== inviteTheme) params.set("t", cardTheme);
+    const qs = params.toString();
+    const base = configuredUrl || `${cleanDomain}/invite/${slugInput}`;
+    return qs ? `${base}${configuredUrl ? "/" : ""}?${qs}` : base;
   };
 
   const handleSendWhatsAppCard = () => {
@@ -3779,6 +3775,7 @@ export default function AdminPage() {
                     rows={3}
                     value={inviteNoteInput}
                     onChange={(e) => setInviteNoteInput(e.target.value)}
+                    placeholder="Optional personal note (leave empty for shortest link)"
                     className="w-full bg-[#FAF8F5] border border-[#E8E2D9] p-3.5 text-xs rounded-xs focus:outline-hidden focus:border-[#22201E] leading-relaxed"
                   />
                 </div>
@@ -3811,18 +3808,31 @@ export default function AdminPage() {
 
               {/* Generated URL Box */}
               <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xs space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
-                    Generated Standalone Card Link
+                    Short Personalized Card Link
                   </span>
-                  <Link
-                    href={getInviteCardUrl()}
-                    target="_blank"
-                    className="text-[10px] text-emerald-700 hover:underline inline-flex items-center gap-1 font-semibold"
-                  >
-                    <span>Test Card in New Tab</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </Link>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(getInviteCardUrl());
+                        toast.success("Personalized link copied!");
+                      }}
+                      className="text-[10px] text-emerald-700 hover:underline inline-flex items-center gap-1 font-semibold"
+                    >
+                      <Copy className="w-3 h-3" />
+                      <span>Copy Link</span>
+                    </button>
+                    <Link
+                      href={getInviteCardUrl()}
+                      target="_blank"
+                      className="text-[10px] text-emerald-700 hover:underline inline-flex items-center gap-1 font-semibold"
+                    >
+                      <span>Test Card</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </Link>
+                  </div>
                 </div>
                 <p className="text-[11px] font-mono text-emerald-900 break-all bg-white p-2 border border-emerald-100 rounded-xs">
                   {getInviteCardUrl()}

@@ -141,8 +141,9 @@ const THEME_STYLES: Record<
 function InviteLandingContent() {
   const params = useParams();
   const searchParams = useSearchParams();
-  const guest = searchParams ? searchParams.get("guest") || "" : "";
-  const note = searchParams ? searchParams.get("note") || "" : "";
+  const guest = searchParams ? searchParams.get("g") || searchParams.get("guest") || "" : "";
+  const note = searchParams ? searchParams.get("n") || searchParams.get("note") || "" : "";
+  const urlTheme = searchParams ? searchParams.get("t") || searchParams.get("theme") || "" : "";
   const urlEnableAccommodations = searchParams ? searchParams.get("enableAccommodations") : null;
   const urlAccommodationsTitle = searchParams ? searchParams.get("accommodationsTitle") : null;
   const urlEnableWeather = searchParams ? searchParams.get("enableWeather") : null;
@@ -293,7 +294,8 @@ function InviteLandingContent() {
     "--heading-scale": fontPairing.scaleAdjustment || 1.0,
   } as React.CSSProperties;
 
-  const themeKey = (invite.theme as ThemeKey) in THEME_STYLES ? (invite.theme as ThemeKey) : "alabaster";
+  const rawTheme = urlTheme || invite.theme;
+  const themeKey = (rawTheme as ThemeKey) in THEME_STYLES ? (rawTheme as ThemeKey) : "alabaster";
   const styles = THEME_STYLES[themeKey];
 
   let parsedEvents: Array<{ name: string; time: string; venue: string; desc?: string }> = [];
