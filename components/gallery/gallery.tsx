@@ -34,38 +34,43 @@ export function GallerySection({
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
 
-  if (!images || images.length === 0) return null;
+  // Normalize image data and filter out empty entries
+  const normalizedImages: GalleryImage[] = (images || [])
+    .map((img) => {
+      if (typeof img === "string") {
+        return { src: img.trim(), caption: "Sacred Moment", category: "ceremony" as const };
+      }
+      return {
+        src: (img.src || "").trim(),
+        caption: img.caption || "Sacred Moment",
+        category: img.category || "ceremony",
+      };
+    })
+    .filter((img) => Boolean(img.src));
 
-  // Normalize image data
-  const normalizedImages: GalleryImage[] = images.map((img) => {
-    if (typeof img === "string") {
-      return { src: img, caption: "Sacred Moment", category: "ceremony" };
-    }
-    return {
-      src: img.src,
-      caption: img.caption || "Sacred Moment",
-      category: img.category || "ceremony",
-    };
-  });
+  // Only list categories that actually have photos; hide filter bar if <= 1 photo or <= 1 category
+  const presentCategories = Array.from(
+    new Set(normalizedImages.map((img) => img.category || "ceremony"))
+  );
+  const showFilters = normalizedImages.length > 1 && presentCategories.length > 1;
+  const categories = showFilters ? ["all", ...presentCategories] : [];
 
   const filteredImages =
-    activeFilter === "all"
+    !showFilters || activeFilter === "all"
       ? normalizedImages
       : normalizedImages.filter((img) => img.category === activeFilter);
-
-  const categories = ["all", "ceremony", "reception", "portraits", "engagement"];
 
   // Lightbox navigation
   const goNext = useCallback(() => {
     setSelectedIndex((prev) => {
-      if (prev === null) return null;
+      if (prev === null || filteredImages.length === 0) return null;
       return (prev + 1) % filteredImages.length;
     });
   }, [filteredImages.length]);
 
   const goPrev = useCallback(() => {
     setSelectedIndex((prev) => {
-      if (prev === null) return null;
+      if (prev === null || filteredImages.length === 0) return null;
       return (prev - 1 + filteredImages.length) % filteredImages.length;
     });
   }, [filteredImages.length]);
@@ -76,6 +81,8 @@ export function GallerySection({
     if (e.key === "ArrowLeft") goPrev();
     if (e.key === "Escape") setSelectedIndex(null);
   }, [goNext, goPrev]);
+
+  if (normalizedImages.length === 0) return null;
 
   // Touch swipe handlers
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -107,28 +114,40 @@ export function GallerySection({
           <Sparkles className={`w-4 h-4 ${accentClass}`} />
         </div>
         <h2 className="font-serif text-3xl sm:text-5xl uppercase tracking-wide">Masonry Photo Portfolio</h2>
-        <p className="text-xs uppercase tracking-widest opacity-70">Filter moments by celebration milestone</p>
 
-        {/* Filter Bar */}
-        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveFilter(cat)}
-              className={`px-4 py-1.5 rounded-full text-xs uppercase tracking-wider font-semibold border transition-all ${
-                activeFilter === cat
-                  ? "bg-[#D4AF37] text-[#141311] border-[#D4AF37] font-bold shadow-md"
-                  : "border-current/20 opacity-70 hover:opacity-100"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+        {/* Filter Bar — only shown when there are multiple photos across multiple categories */}
+        {showFilters && (
+          <>
+            <p className="text-xs uppercase tracking-widest opacity-70">Filter moments by celebration milestone</p>
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setActiveFilter(cat)}
+                  className={`px-4 py-1.5 rounded-full text-xs uppercase tracking-wider font-semibold border transition-all ${
+                    activeFilter === cat
+                      ? "bg-[#D4AF37] text-[#141311] border-[#D4AF37] font-bold shadow-md"
+                      : "border-current/20 opacity-70 hover:opacity-100"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
-      {/* Masonry Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Masonry Grid — centered single/dual layout when fewer than 3 photos */}
+      <div
+        className={`grid gap-6 ${
+          filteredImages.length === 1
+            ? "grid-cols-1 max-w-xl mx-auto"
+            : filteredImages.length === 2
+            ? "grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto"
+            : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+        }`}
+      >
         {filteredImages.map((item, idx) => (
           <ScrollReveal
             key={item.src || idx}
