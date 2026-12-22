@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
   Music, VolumeX, Volume2, Calendar, MapPin, Heart,
-  Image as ImageIcon, Sparkles, Send, Menu, X, Share2, Copy, Check, Square, Play,
+  Image as ImageIcon, Sparkles, Send, Menu, X, Share2, Copy, Check,
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatHeadingText } from "@/lib/fonts";
@@ -306,25 +306,44 @@ export function Navbar({
       )}
     </header>
 
-    {/* Small Floating Music Stop / Play Button */}
+    {/* Small Circular Floating Music Stop / Play Button */}
     {playableAudioUrl && (
       <button
         type="button"
         onClick={toggleAudio}
         aria-label={isPlayingMusic ? "Stop background music" : "Play background music"}
         title={isPlayingMusic ? "Stop Music" : "Play Music"}
-        className="fixed bottom-4 right-4 z-50 bg-[#1F1D1A]/90 backdrop-blur-md text-[#FAF8F5] border border-[#D4AF37]/60 px-3 py-2 rounded-full shadow-lg text-xs font-medium flex items-center gap-1.5 hover:bg-[#2E2A25] hover:border-[#D4AF37] transition-all active:scale-95 cursor-pointer"
+        className="fixed bottom-4 right-4 z-50 w-11 h-11 rounded-full bg-[#FAF6EE]/95 backdrop-blur-md text-[#5C2332] border border-[#C8B89A] shadow-md hover:shadow-lg hover:scale-105 transition-all active:scale-95 flex items-center justify-center cursor-pointer"
       >
         {isPlayingMusic ? (
-          <>
-            <Square className="w-3 h-3 fill-[#D4AF37] text-[#D4AF37]" />
-            <span>Stop</span>
-          </>
+          <svg
+            className="w-4 h-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 18V5l10 3" />
+            <circle cx="6.5" cy="18" r="2.5" />
+          </svg>
         ) : (
-          <>
-            <Play className="w-3 h-3 fill-[#D4AF37] text-[#D4AF37]" />
-            <span>Music</span>
-          </>
+          <svg
+            className="w-4 h-4 opacity-55"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 18V5l10 3" />
+            <circle cx="6.5" cy="18" r="2.5" />
+            <line x1="3" y1="3" x2="21" y2="21" />
+          </svg>
         )}
       </button>
     )}
