@@ -87,6 +87,10 @@ model Invitation {
   enableLoveTouch      Boolean          @default(false)
   loveTouchEmojis      String           @default("❤️,💕,✨,🌸")
   loveTouchIntensity   String           @default("medium")
+  enableChildhoodPhotos Boolean         @default(false)
+  childhoodTitle       String?          @default("Before Forever Began")
+  childhoodCaption     String?          @default("Little did we know...")
+  childhoodPhotosJson  String?
   rsvpDeadline         String?          // Optional RSVP cutoff/end date (ISO string e.g. 2026-10-31T23:59:59)
   customDomain         String?          @unique // External purchased domain e.g. sahalandsahala.com
   customVercelUrl      String?          // Optional standalone Vercel / hosted URL e.g. https://shirin-shiyas.vercel.app

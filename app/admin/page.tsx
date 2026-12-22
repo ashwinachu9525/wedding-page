@@ -76,6 +76,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { FontSelector } from "@/components/font-selector/font-selector";
 import { type StoryData, DEFAULT_STORY_DATA, STORY_QUOTES, parseStory } from "@/components/story/story";
+import { type ChildhoodPhotoItem, parseChildhoodPhotos } from "@/components/story/before-forever-began";
 import { getPlayableMediaUrl } from "@/lib/utils";
 import { EnvelopeTemplate } from "@/components/envelope/Envelope";
 import { WeatherWidget } from "@/components/weather/weather-widget";
@@ -265,6 +266,11 @@ export default function AdminPage() {
   const [enableLoveTouch, setEnableLoveTouch] = useState<boolean>(false);
   const [loveTouchEmojis, setLoveTouchEmojis] = useState<string>("❤️,💕,✨,🌸");
   const [loveTouchIntensity, setLoveTouchIntensity] = useState<string>("medium");
+  const [enableChildhoodPhotos, setEnableChildhoodPhotos] = useState<boolean>(false);
+  const [childhoodTitle, setChildhoodTitle] = useState<string>("Before Forever Began");
+  const [childhoodCaption, setChildhoodCaption] = useState<string>("Little did we know...");
+  const [childhoodPhotos, setChildhoodPhotos] = useState<ChildhoodPhotoItem[]>([]);
+  const [childhoodPhotoUrlInput, setChildhoodPhotoUrlInput] = useState<string>("");
   const [rsvpDeadline, setRsvpDeadline] = useState("");
   const [razorpayKeyId, setRazorpayKeyId] = useState("rzp_test_1DP5mmOlF5G5ag");
   const [upiVpa, setUpiVpa] = useState("rahul.priya2026@okaxis");
@@ -526,6 +532,10 @@ export default function AdminPage() {
             setEnableLoveTouch(Boolean(inv.enableLoveTouch));
             setLoveTouchEmojis(inv.loveTouchEmojis || "❤️,💕,✨,🌸");
             setLoveTouchIntensity(inv.loveTouchIntensity || "medium");
+            setEnableChildhoodPhotos(Boolean(inv.enableChildhoodPhotos));
+            setChildhoodTitle(inv.childhoodTitle || "Before Forever Began");
+            setChildhoodCaption(inv.childhoodCaption || "Little did we know...");
+            setChildhoodPhotos(parseChildhoodPhotos(inv.childhoodPhotosJson));
             setRsvpDeadline(inv.rsvpDeadline ? inv.rsvpDeadline.substring(0, 16) : "");
             setRazorpayKeyId(inv.razorpayKeyId || "rzp_test_1DP5mmOlF5G5ag");
             setUpiVpa(inv.upiVpa || "rahul.priya2026@okaxis");
@@ -1185,6 +1195,10 @@ export default function AdminPage() {
       setEnableLoveTouch(Boolean(inv.enableLoveTouch));
       setLoveTouchEmojis(inv.loveTouchEmojis || "❤️,💕,✨,🌸");
       setLoveTouchIntensity(inv.loveTouchIntensity || "medium");
+      setEnableChildhoodPhotos(Boolean(inv.enableChildhoodPhotos));
+      setChildhoodTitle(inv.childhoodTitle || "Before Forever Began");
+      setChildhoodCaption(inv.childhoodCaption || "Little did we know...");
+      setChildhoodPhotos(parseChildhoodPhotos(inv.childhoodPhotosJson));
       setStory(inv.story);
       // Hydrate structured story editor from preset
       const parsedPresetStory = parseStory(inv.story);
@@ -1404,6 +1418,81 @@ export default function AdminPage() {
     }
   };
 
+  const persistChildhoodPhotos = async (updated: ChildhoodPhotoItem[]) => {
+    try {
+      await fetch("/api/invitations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: slugInput,
+          email: userEmail,
+          enableChildhoodPhotos,
+          childhoodTitle,
+          childhoodCaption,
+          childhoodPhotosJson: JSON.stringify(updated),
+        }),
+      });
+      setPreviewKey((k) => k + 1);
+    } catch {}
+  };
+
+  const handleChildhoodPhotosUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    const oversized = files.find((f) => f.size > 10 * 1024 * 1024);
+    if (oversized) {
+      toast.error(`"${oversized.name}" is larger than 10MB. Please choose smaller photos.`);
+      return;
+    }
+
+    toast.loading(`Uploading ${files.length} childhood photo${files.length > 1 ? "s" : ""}...`);
+    try {
+      const uploadedItems: ChildhoodPhotoItem[] = [];
+      for (const file of files) {
+        const fileUrl = await uploadFileToStorage(file, "childhood");
+        uploadedItems.push({ url: fileUrl, caption: "" });
+      }
+      const updated = [...childhoodPhotos, ...uploadedItems];
+      setChildhoodPhotos(updated);
+      await persistChildhoodPhotos(updated);
+      toast.dismiss();
+      toast.success(`Added ${uploadedItems.length} childhood photo${uploadedItems.length > 1 ? "s" : ""}!`);
+    } catch (err: any) {
+      toast.dismiss();
+      toast.error(err.message || "Failed to upload childhood photo(s).");
+    } finally {
+      e.target.value = "";
+    }
+  };
+
+  const handleAddChildhoodPhotoUrl = async () => {
+    const trimmed = childhoodPhotoUrlInput.trim();
+    if (!trimmed) return;
+    const updated = [...childhoodPhotos, { url: trimmed, caption: "" }];
+    setChildhoodPhotos(updated);
+    setChildhoodPhotoUrlInput("");
+    await persistChildhoodPhotos(updated);
+    toast.success("Childhood photo URL added!");
+  };
+
+  const handleUpdateChildhoodCaption = (idx: number, newCaption: string) => {
+    const updated = childhoodPhotos.map((item, i) =>
+      i === idx ? { ...item, caption: newCaption } : item
+    );
+    setChildhoodPhotos(updated);
+  };
+
+  const handleDeleteChildhoodPhoto = async (idx: number, url: string) => {
+    if (url.startsWith("/uploads/") || url.includes("amazonaws.com") || url.includes("r2.cloudflarestorage") || url.includes("r2.dev")) {
+      await deleteFileFromStorage(url, "childhood");
+    }
+    const updated = childhoodPhotos.filter((_, i) => i !== idx);
+    setChildhoodPhotos(updated);
+    await persistChildhoodPhotos(updated);
+    toast.success("Childhood photo removed.");
+  };
+
   const handleAiExtractDetails = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -1524,6 +1613,10 @@ export default function AdminPage() {
       enableLoveTouch,
       loveTouchEmojis,
       loveTouchIntensity,
+      enableChildhoodPhotos,
+      childhoodTitle,
+      childhoodCaption,
+      childhoodPhotosJson: JSON.stringify(childhoodPhotos),
       rsvpDeadline: rsvpDeadline || null,
       razorpayKeyId,
       upiVpa,
@@ -2897,6 +2990,137 @@ export default function AdminPage() {
                   )}
                 </div>
 
+                {/* Before Forever Began — Childhood Photos Section Toggle & Uploader */}
+                <div className="p-4 bg-[#F5EFE6]/70 rounded-sm border border-[#E2D6C3] space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#3D3A36]">
+                        Before Forever Began (Childhood Photos)
+                      </label>
+                      <p className="text-[11px] text-[#7A746E] mt-0.5">
+                        Vintage Polaroid childhood photo section placed right before Our Story. Fits cleanly on mobile without extra scrolling.
+                      </p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={enableChildhoodPhotos}
+                        onChange={(e) => setEnableChildhoodPhotos(e.target.checked)}
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-[#D1C9BE] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2F2C28]"></div>
+                    </label>
+                  </div>
+
+                  {enableChildhoodPhotos && (
+                    <div className="space-y-3 pt-2 border-t border-[#E2D6C3]/80">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#6E6359] mb-1">
+                            Section Heading
+                          </label>
+                          <input
+                            type="text"
+                            value={childhoodTitle}
+                            onChange={(e) => setChildhoodTitle(e.target.value)}
+                            placeholder="Before Forever Began"
+                            className="w-full bg-white border border-[#DCD5CB] px-3 py-1.5 text-xs rounded-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#6E6359] mb-1">
+                            Handwritten Caption
+                          </label>
+                          <input
+                            type="text"
+                            value={childhoodCaption}
+                            onChange={(e) => setChildhoodCaption(e.target.value)}
+                            placeholder="Little did we know..."
+                            className="w-full bg-white border border-[#DCD5CB] px-3 py-1.5 text-xs rounded-xs"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Upload Multiple Photos or Collage */}
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold text-[#55514C]">
+                            Polaroid Photos ({childhoodPhotos.length})
+                          </span>
+                          <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#2F2C28] text-white text-[11px] font-semibold rounded-xs hover:bg-[#1E1C1A] transition-colors">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>Upload Photo(s) / Collage</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              onChange={handleChildhoodPhotosUpload}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+
+                        {/* Optional Paste URL */}
+                        <div className="flex gap-2">
+                          <input
+                            type="url"
+                            value={childhoodPhotoUrlInput}
+                            onChange={(e) => setChildhoodPhotoUrlInput(e.target.value)}
+                            placeholder="Or paste image URL..."
+                            className="flex-1 bg-white border border-[#DCD5CB] px-2.5 py-1.5 text-xs rounded-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={handleAddChildhoodPhotoUrl}
+                            className="px-3 py-1.5 bg-white border border-[#DCD5CB] text-xs font-semibold text-[#3D3A36] rounded-xs hover:bg-[#FAF8F5]"
+                          >
+                            Add URL
+                          </button>
+                        </div>
+
+                        {childhoodPhotos.length === 0 ? (
+                          <p className="text-[11px] text-[#888178] italic">
+                            Upload your 3×3 childhood collage or add multiple individual childhood photos (auto-arranged in a mobile-friendly Polaroid grid).
+                          </p>
+                        ) : (
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+                            {childhoodPhotos.map((item, idx) => (
+                              <div
+                                key={`${item.url}-${idx}`}
+                                className="relative bg-white border border-[#E2D6C3] p-1.5 pb-2 rounded-xs shadow-2xs space-y-1.5"
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteChildhoodPhoto(idx, item.url)}
+                                  title="Remove photo"
+                                  className="absolute top-1 right-1 z-10 w-5 h-5 rounded-full bg-black/70 text-white text-[10px] flex items-center justify-center hover:bg-red-600"
+                                >
+                                  ✕
+                                </button>
+                                <div className="aspect-square w-full overflow-hidden bg-[#EAE1D3] rounded-[1px]">
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={item.url}
+                                    alt={item.caption || `Childhood ${idx + 1}`}
+                                    className="w-full h-full object-cover sepia-[0.15]"
+                                  />
+                                </div>
+                                <input
+                                  type="text"
+                                  value={item.caption || ""}
+                                  onChange={(e) => handleUpdateChildhoodCaption(idx, e.target.value)}
+                                  placeholder="Label (e.g. Bride, Age 5)"
+                                  className="w-full bg-[#FAF8F5] border border-[#E8E2D9] px-1.5 py-1 text-[10px] rounded-[1px] text-center"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <div className="space-y-4 bg-[#FAF8F5] p-4 rounded-xs border border-[#E8E2D9]">
                   <div className="flex items-center gap-2">
                     <BookOpen className="w-4 h-4 text-[#9E8B73]" />
@@ -3364,7 +3588,7 @@ export default function AdminPage() {
                   Live Website Preview ({currentThemeObj.name})
                 </span>
                 <Link
-                  href={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&enableWeather=${enableWeather}&weatherLocation=${encodeURIComponent(weatherLocation || "")}&brideLineageTitle=${encodeURIComponent(brideLineageTitle || "")}&groomLineageTitle=${encodeURIComponent(groomLineageTitle || "")}&lineageFontSize=${lineageFontSize}&splitCoupleNames=${splitCoupleNames}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}&enableLoveTouch=${enableLoveTouch}&loveTouchEmojis=${encodeURIComponent(loveTouchEmojis || "")}&loveTouchIntensity=${loveTouchIntensity}`}
+                  href={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&enableWeather=${enableWeather}&weatherLocation=${encodeURIComponent(weatherLocation || "")}&brideLineageTitle=${encodeURIComponent(brideLineageTitle || "")}&groomLineageTitle=${encodeURIComponent(groomLineageTitle || "")}&lineageFontSize=${lineageFontSize}&splitCoupleNames=${splitCoupleNames}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}&enableLoveTouch=${enableLoveTouch}&loveTouchEmojis=${encodeURIComponent(loveTouchEmojis || "")}&loveTouchIntensity=${loveTouchIntensity}&enableChildhoodPhotos=${enableChildhoodPhotos}&childhoodTitle=${encodeURIComponent(childhoodTitle || "")}&childhoodCaption=${encodeURIComponent(childhoodCaption || "")}`}
                   target="_blank"
                   className="text-xs text-emerald-700 font-semibold hover:underline inline-flex items-center gap-1"
                 >
@@ -3374,10 +3598,10 @@ export default function AdminPage() {
               </div>
               <div className="flex-1 bg-gray-100 relative">
                 <iframe
-                  src={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&enableWeather=${enableWeather}&weatherLocation=${encodeURIComponent(weatherLocation || "")}&brideLineageTitle=${encodeURIComponent(brideLineageTitle || "")}&groomLineageTitle=${encodeURIComponent(groomLineageTitle || "")}&lineageFontSize=${lineageFontSize}&splitCoupleNames=${splitCoupleNames}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}&enableLoveTouch=${enableLoveTouch}&loveTouchEmojis=${encodeURIComponent(loveTouchEmojis || "")}&loveTouchIntensity=${loveTouchIntensity}`}
+                  src={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&enableWeather=${enableWeather}&weatherLocation=${encodeURIComponent(weatherLocation || "")}&brideLineageTitle=${encodeURIComponent(brideLineageTitle || "")}&groomLineageTitle=${encodeURIComponent(groomLineageTitle || "")}&lineageFontSize=${lineageFontSize}&splitCoupleNames=${splitCoupleNames}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}&enableLoveTouch=${enableLoveTouch}&loveTouchEmojis=${encodeURIComponent(loveTouchEmojis || "")}&loveTouchIntensity=${loveTouchIntensity}&enableChildhoodPhotos=${enableChildhoodPhotos}&childhoodTitle=${encodeURIComponent(childhoodTitle || "")}&childhoodCaption=${encodeURIComponent(childhoodCaption || "")}`}
                   className="w-full h-full border-none"
                   title="Live Landing Page Preview"
-                  key={`${slugInput}-${inviteTheme}-${inviteFontStyle}-${enableAccommodations}-${enableWeather}-${lineageFontSize}-${enableLoveTouch}-${loveTouchIntensity}-${splitCoupleNames}-${previewKey}`}
+                  key={`${slugInput}-${inviteTheme}-${inviteFontStyle}-${enableAccommodations}-${enableWeather}-${lineageFontSize}-${enableLoveTouch}-${loveTouchIntensity}-${enableChildhoodPhotos}-${splitCoupleNames}-${previewKey}`}
                 />
               </div>
             </div>

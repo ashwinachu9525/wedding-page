@@ -11,6 +11,7 @@ import { getFontPairingById } from "@/lib/fonts";
 import { Navbar } from "@/components/navbar/navbar";
 import { Hero } from "@/components/hero/hero";
 import { Story, parseStory, type StoryData } from "@/components/story/story";
+import { BeforeForeverBegan, parseChildhoodPhotos } from "@/components/story/before-forever-began";
 import { EventSection } from "@/components/event/event";
 import { WeddingJsonLd } from "@/components/seo/json-ld";
 import { Envelope, EnvelopeTemplate } from "@/components/envelope/Envelope";
@@ -159,6 +160,9 @@ function InviteLandingContent() {
   const urlEnableLoveTouch = searchParams ? searchParams.get("enableLoveTouch") : null;
   const urlLoveTouchEmojis = searchParams ? searchParams.get("loveTouchEmojis") : null;
   const urlLoveTouchIntensity = searchParams ? searchParams.get("loveTouchIntensity") : null;
+  const urlEnableChildhoodPhotos = searchParams ? searchParams.get("enableChildhoodPhotos") : null;
+  const urlChildhoodTitle = searchParams ? searchParams.get("childhoodTitle") : null;
+  const urlChildhoodCaption = searchParams ? searchParams.get("childhoodCaption") : null;
 
   const slug = (params?.slug as string) || "rahul-priya-2026";
   const [invite, setInvite] = useState<InvitationData | null>(null);
@@ -285,6 +289,20 @@ function InviteLandingContent() {
   const effectiveSplitCoupleNames = urlSplitCoupleNames !== null
     ? urlSplitCoupleNames === "true"
     : Boolean(invite.splitCoupleNames);
+
+  const effectiveEnableChildhoodPhotos = urlEnableChildhoodPhotos !== null
+    ? urlEnableChildhoodPhotos === "true"
+    : Boolean(invite.enableChildhoodPhotos);
+
+  const effectiveChildhoodTitle = urlChildhoodTitle !== null
+    ? urlChildhoodTitle
+    : (invite.childhoodTitle || "Before Forever Began");
+
+  const effectiveChildhoodCaption = urlChildhoodCaption !== null
+    ? urlChildhoodCaption
+    : (invite.childhoodCaption || "Little did we know...");
+
+  const parsedChildhoodPhotos = parseChildhoodPhotos(invite.childhoodPhotosJson);
 
   const urlFont = searchParams ? searchParams.get("fontStyle") || "" : "";
   const effectiveFontId = urlFont || invite.fontStyle || "cormorant_bickham";
@@ -419,6 +437,14 @@ function InviteLandingContent() {
           accentClass={styles.accent}
           themeKey={themeKey}
           headingType={fontPairing.headingType}
+        />
+
+        {/* Childhood Memories — Before Forever Began (immediately before Love Story) */}
+        <BeforeForeverBegan
+          enabled={effectiveEnableChildhoodPhotos}
+          title={effectiveChildhoodTitle}
+          caption={effectiveChildhoodCaption}
+          photos={parsedChildhoodPhotos}
         />
 
         {/* Editorial Couple's Story & Timeline */}

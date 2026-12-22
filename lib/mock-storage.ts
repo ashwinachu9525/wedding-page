@@ -39,6 +39,10 @@ export interface InvitationData {
   enableLoveTouch?: boolean;
   loveTouchEmojis?: string;
   loveTouchIntensity?: string;
+  enableChildhoodPhotos?: boolean;
+  childhoodTitle?: string;
+  childhoodCaption?: string;
+  childhoodPhotosJson?: string;
   rsvpDeadline?: string;
   customDomain?: string;
   customVercelUrl?: string;

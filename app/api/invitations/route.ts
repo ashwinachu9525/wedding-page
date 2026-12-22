@@ -114,6 +114,10 @@ export async function POST(req: Request) {
       enableLoveTouch,
       loveTouchEmojis,
       loveTouchIntensity,
+      enableChildhoodPhotos,
+      childhoodTitle,
+      childhoodCaption,
+      childhoodPhotosJson,
       rsvpDeadline,
     } = body;
 
@@ -196,6 +200,10 @@ export async function POST(req: Request) {
             ...(enableLoveTouch !== undefined ? { enableLoveTouch: Boolean(enableLoveTouch) } : {}),
             ...(loveTouchEmojis !== undefined ? { loveTouchEmojis: String(loveTouchEmojis || "❤️,💕,✨,🌸") } : {}),
             ...(loveTouchIntensity !== undefined ? { loveTouchIntensity: String(loveTouchIntensity || "medium") } : {}),
+            ...(enableChildhoodPhotos !== undefined ? { enableChildhoodPhotos: Boolean(enableChildhoodPhotos) } : {}),
+            ...(childhoodTitle !== undefined ? { childhoodTitle: childhoodTitle ? String(childhoodTitle).trim() : "Before Forever Began" } : {}),
+            ...(childhoodCaption !== undefined ? { childhoodCaption: childhoodCaption ? String(childhoodCaption).trim() : "Little did we know..." } : {}),
+            ...(childhoodPhotosJson !== undefined ? { childhoodPhotosJson: childhoodPhotosJson || null } : {}),
             ...(rsvpDeadline !== undefined ? { rsvpDeadline: rsvpDeadline || null } : {}),
           },
           create: {
@@ -239,6 +247,10 @@ export async function POST(req: Request) {
             enableLoveTouch: Boolean(enableLoveTouch),
             loveTouchEmojis: loveTouchEmojis ? String(loveTouchEmojis) : "❤️,💕,✨,🌸",
             loveTouchIntensity: loveTouchIntensity ? String(loveTouchIntensity) : "medium",
+            enableChildhoodPhotos: Boolean(enableChildhoodPhotos),
+            childhoodTitle: childhoodTitle ? String(childhoodTitle).trim() : "Before Forever Began",
+            childhoodCaption: childhoodCaption ? String(childhoodCaption).trim() : "Little did we know...",
+            childhoodPhotosJson: childhoodPhotosJson || null,
             rsvpDeadline: rsvpDeadline || null,
           },
         });
