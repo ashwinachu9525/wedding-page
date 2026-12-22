@@ -14,6 +14,8 @@ import { Story, parseStory, type StoryData } from "@/components/story/story";
 import { EventSection } from "@/components/event/event";
 import { WeddingJsonLd } from "@/components/seo/json-ld";
 import { Envelope, EnvelopeTemplate } from "@/components/envelope/Envelope";
+import { ScrollProgressBar } from "@/components/effects/ScrollExperience";
+import { MotionConfig } from "framer-motion";
 
 const GallerySection = dynamic(() => import("@/components/gallery/gallery").then((m) => m.GallerySection));
 const FooterSection = dynamic(() => import("@/components/footer/footer").then((m) => m.FooterSection));
@@ -340,6 +342,7 @@ function InviteLandingContent() {
   const effectiveEnvelopeTemplate = (urlEnvelopeTemplate || (invite as any).envelopeTemplate || "classic-gold") as EnvelopeTemplate;
 
   return (
+    <MotionConfig reducedMotion="user">
     <Envelope 
       enableEnvelope={effectiveEnableEnvelope} 
       template={effectiveEnvelopeTemplate}
@@ -350,6 +353,7 @@ function InviteLandingContent() {
         style={fontStyles}
         data-heading-type={fontPairing.headingType || "serif"}
       >
+      <ScrollProgressBar />
       {/* Interactive Love Touch Effects */}
       <LoveTouchEffects
         enabled={effectiveEnableLoveTouch}
@@ -519,6 +523,7 @@ function InviteLandingContent() {
       />
       </div>
     </Envelope>
+    </MotionConfig>
   );
 }
 

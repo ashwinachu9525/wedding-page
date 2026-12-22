@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Calendar, Clock, MapPin, ExternalLink, Send, Sparkles, Download, Map, ChevronDown, ChevronUp } from "lucide-react";
 import { toast } from "sonner";
 import { WeatherWidget } from "@/components/weather/weather-widget";
+import { ScrollReveal } from "@/components/effects/ScrollExperience";
 
 interface EventItem {
   name: string;
@@ -138,21 +139,22 @@ export function EventSection({
   return (
     <section id="events" className="py-20 px-4 sm:px-8 bg-current/5 border-y border-current/10">
       <div className="max-w-6xl mx-auto space-y-16">
-        <div className="text-center space-y-3">
+        <ScrollReveal className="text-center space-y-3">
           <div className="flex items-center justify-center gap-2">
             <Sparkles className={`w-4 h-4 ${accentClass}`} />
             <span className="text-xs uppercase tracking-[0.3em] opacity-75">Sacred Schedule</span>
             <Sparkles className={`w-4 h-4 ${accentClass}`} />
           </div>
           <h2 className="font-serif text-3xl sm:text-5xl uppercase tracking-wide">Celebration Itinerary</h2>
-        </div>
+        </ScrollReveal>
 
         {/* Events Grid — only when events exist */}
         {hasEvents && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {events.map((ev, idx) => (
-              <div
+              <ScrollReveal
                 key={idx}
+                delay={idx * 0.1}
                 className="p-5 sm:p-8 rounded-sm bg-current/[0.04] border border-current/15 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-6"
               >
                 <div className="space-y-3">
@@ -181,7 +183,7 @@ export function EventSection({
                     <span>Add to Calendar (.ics)</span>
                   </button>
                 </div>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         )}

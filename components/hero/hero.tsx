@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { Sparkles, Calendar, MapPin, Send, Bell, BellRing, BellOff } from "lucide-react";
+import { Sparkles, Calendar, MapPin, Send, Bell, BellRing, BellOff, ChevronDown } from "lucide-react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { formatHeadingText } from "@/lib/fonts";
 import { CoupleNameDisplay } from "@/components/couple-name/couple-name";
 import { toast } from "sonner";
@@ -38,6 +39,16 @@ export function Hero({
 }: HeroProps) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [notifState, setNotifState] = useState<NotifState>("idle");
+  const heroRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.12]);
+  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "-10%"]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.75, 1], [1, 0.85, 0.25]);
 
   useEffect(() => {
     const targetDate = new Date(weddingDate).getTime();
@@ -130,19 +141,20 @@ export function Hero({
   const label = reminderButtonLabel();
 
   return (
-    <section id="hero" className="relative min-h-[90vh] flex flex-col items-center justify-center text-center px-4 overflow-hidden py-16">
-      {/* Background Media */}
+    <section ref={heroRef} id="hero" className="relative min-h-[90vh] flex flex-col items-center justify-center text-center px-4 overflow-hidden py-16">
+      {/* Background Media with Scroll Parallax */}
       {heroBgType === "video" && heroBgUrl ? (
-        <video
+        <motion.video
+          style={{ y: bgY, scale: bgScale }}
           src={heroBgUrl}
           autoPlay
           loop
           muted
           playsInline
-          className="absolute inset-0 w-full h-full object-cover z-0 brightness-40 sm:brightness-50 filter"
+          className="absolute inset-0 w-full h-full object-cover z-0 brightness-40 sm:brightness-50 filter will-change-transform"
         />
       ) : (
-        <div className="absolute inset-0 z-0">
+        <motion.div style={{ y: bgY, scale: bgScale }} className="absolute inset-0 z-0 will-change-transform">
           <Image
             src={heroBgUrl || "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2070&auto=format&fit=crop"}
             alt="Wedding Celebration Background"
@@ -150,15 +162,16 @@ export function Hero({
             priority
             className="object-cover brightness-40 sm:brightness-50 filter"
           />
-        </div>
+        </motion.div>
       )}
 
       {/* Dark Overlay Gradient */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/60 z-10 pointer-events-none" />
 
-      {/* Content Box */}
-      {/* Content Box */}
-      <div className={`relative z-20 w-[94%] sm:w-full max-w-2xl mx-auto p-5 sm:p-8 md:p-12 text-center animate-fade-in ${
+      {/* Content Box with Scroll Lift */}
+      <motion.div
+        style={{ y: contentY, opacity: contentOpacity }}
+        className={`relative z-20 w-[94%] sm:w-full max-w-2xl mx-auto p-5 sm:p-8 md:p-12 text-center animate-fade-in ${
         themeKey === "hindu_royal" ? "bg-[#2D0A0E]/95 border-[6px] border-double border-[#FF9933] shadow-2xl text-[#FAF8F5] rounded-sm" :
         themeKey === "arabic_royal" ? "bg-[#061B1C]/95 border-[6px] border-double border-[#E6C280] shadow-2xl text-[#FAF8F5] rounded-sm" :
         themeKey === "arabic_andalus" ? "bg-[#FAF6EE]/95 border-2 border-[#C89D54] outline outline-2 outline-offset-4 outline-[#8C3B2B]/40 shadow-[0_24px_60px_rgba(140,59,43,0.18)] text-[#2A1E17] rounded-t-[130px] rounded-b-lg pt-12 sm:pt-16" :
@@ -527,7 +540,23 @@ export function Hero({
             </div>
           )}
         </div>
-      </div>
+      </motion.div>
+
+      {/* Scroll to Explore Cue */}
+      <motion.a
+        href="#story"
+        aria-label="Scroll to Our Story"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.75, y: [0, 6, 0] }}
+        transition={{
+          opacity: { duration: 0.8, delay: 0.6 },
+          y: { duration: 2, repeat: Infinity, ease: "easeInOut" },
+        }}
+        className="relative z-20 mt-6 inline-flex flex-col items-center gap-1 text-[10px] uppercase tracking-[0.3em] text-white/80 hover:text-white transition-colors"
+      >
+        <span>Scroll to Explore</span>
+        <ChevronDown className="w-4 h-4" />
+      </motion.a>
     </section>
   );
 }

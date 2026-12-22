@@ -3,6 +3,7 @@
 import React, { useState, useRef, useCallback } from "react";
 import Image from "next/image";
 import { Camera, X, ZoomIn, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
+import { ScrollReveal } from "@/components/effects/ScrollExperience";
 
 export interface GalleryImage {
   src: string;
@@ -129,8 +130,12 @@ export function GallerySection({
       {/* Masonry Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredImages.map((item, idx) => (
-          <div
+          <ScrollReveal
             key={item.src || idx}
+            delay={(idx % 3) * 0.08}
+            className="h-full"
+          >
+          <div
             onClick={() => item.src && setSelectedIndex(idx)}
             className="group relative aspect-4/3 rounded-sm overflow-hidden border border-current/15 cursor-pointer shadow-xs hover:shadow-xl transition-all bg-black/5"
           >
@@ -158,6 +163,7 @@ export function GallerySection({
               </div>
             </div>
           </div>
+          </ScrollReveal>
         ))}
       </div>
 

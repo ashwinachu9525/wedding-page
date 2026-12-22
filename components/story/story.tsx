@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Heart, Sparkles, BookOpen, Quote } from "lucide-react";
+import { ScrollReveal, ScrollTimelineTrack } from "@/components/effects/ScrollExperience";
 
 export interface StoryData {
   quote: string;
@@ -123,7 +124,7 @@ export function Story({
 
       {/* Section Header + Quote — only if there's a quote */}
       {hasQuote && (
-        <div className="text-center space-y-4 max-w-2xl mx-auto">
+        <ScrollReveal className="text-center space-y-4 max-w-2xl mx-auto">
           <div className="flex items-center justify-center gap-2">
             <Sparkles className={`w-4 h-4 ${accentClass}`} />
             <span className="text-xs uppercase tracking-[0.3em] opacity-75">Editorial Feature</span>
@@ -140,7 +141,7 @@ export function Story({
               <Quote className={`absolute -bottom-2 -right-1 w-6 h-6 opacity-30 rotate-180 ${accentClass}`} />
             </blockquote>
           </div>
-        </div>
+        </ScrollReveal>
       )}
 
       {/* Section heading when no quote but has other content */}
@@ -242,7 +243,7 @@ export function Story({
       {hasLineage && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 pt-4">
           {brideDetails?.trim() && (
-            <div className="p-5 sm:p-8 bg-current/5 rounded-sm border border-current/15 text-center space-y-3 shadow-xs">
+            <ScrollReveal delay={0.05} className="p-5 sm:p-8 bg-current/5 rounded-sm border border-current/15 text-center space-y-3 shadow-xs">
               <span className={`text-[10px] uppercase tracking-[0.25em] font-bold ${accentClass}`}>The Bride&apos;s Family</span>
               <h3 className="font-serif text-2xl font-light">{brideLineageTitle?.trim() || "The Bride's Lineage"}</h3>
               <p
@@ -251,10 +252,10 @@ export function Story({
               >
                 {brideDetails}
               </p>
-            </div>
+            </ScrollReveal>
           )}
           {groomDetails?.trim() && (
-            <div className="p-5 sm:p-8 bg-current/5 rounded-sm border border-current/15 text-center space-y-3 shadow-xs">
+            <ScrollReveal delay={0.15} className="p-5 sm:p-8 bg-current/5 rounded-sm border border-current/15 text-center space-y-3 shadow-xs">
               <span className={`text-[10px] uppercase tracking-[0.25em] font-bold ${accentClass}`}>The Groom&apos;s Family</span>
               <h3 className="font-serif text-2xl font-light">{groomLineageTitle?.trim() || "The Groom's Lineage"}</h3>
               <p
@@ -263,7 +264,7 @@ export function Story({
               >
                 {groomDetails}
               </p>
-            </div>
+            </ScrollReveal>
           )}
         </div>
       )}
@@ -271,20 +272,20 @@ export function Story({
       {/* Relationship Milestones Timeline */}
       {timeline && timeline.length > 0 && (
         <div className="space-y-10 pt-8 border-t border-current/15">
-          <div className="text-center">
+          <ScrollReveal className="text-center">
             <h3 className="font-serif text-2xl sm:text-3xl uppercase tracking-wider">Milestones of Togetherness</h3>
             <p className="text-xs uppercase tracking-widest opacity-70 mt-1">From First Hello to Forever</p>
-          </div>
-          <div className="relative max-w-2xl mx-auto space-y-8 pl-6 border-l-2 border-current/20">
+          </ScrollReveal>
+          <ScrollTimelineTrack className="max-w-2xl mx-auto space-y-8 pl-6">
             {timeline.map((item, idx) => (
-              <div key={idx} className="relative group">
+              <ScrollReveal key={idx} delay={idx * 0.08} direction="left" yOffset={20} className="relative group">
                 <div className="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-current border-4 border-[#FAF8F5] group-hover:scale-125 transition-transform" />
                 <span className={`text-xs uppercase tracking-widest font-mono font-bold ${accentClass}`}>{item.date}</span>
                 <h4 className="font-serif text-xl font-medium mt-1">{item.title}</h4>
                 <p className="text-xs sm:text-sm opacity-80 leading-relaxed mt-1">{item.desc}</p>
-              </div>
+              </ScrollReveal>
             ))}
-          </div>
+          </ScrollTimelineTrack>
         </div>
       )}
     </section>
