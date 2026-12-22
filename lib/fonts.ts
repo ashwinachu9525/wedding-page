@@ -1,7 +1,7 @@
 export interface FontPairing {
   id: string;
   label: string;
-  category: "Classic & Timeless" | "Modern & Minimal" | "Romantic & Calligraphy" | "Luxury & Editorial" | "Rustic & Garden" | "Vintage" | "Best Free Fonts";
+  category: "Classic & Timeless" | "Modern & Minimal" | "Romantic & Calligraphy" | "Arabic & Modern Calligraphy" | "Luxury & Editorial" | "Rustic & Garden" | "Vintage" | "Best Free Fonts";
   headingFont: string;
   bodyFont: string;
   headingType?: "script" | "serif" | "modern";
@@ -147,6 +147,63 @@ export const FONT_PAIRINGS: FontPairing[] = [
     scaleAdjustment: 1.25,
     isPremium: true,
     description: "Ornate custom wedding calligraphy paired with refined classic serif."
+  },
+
+  // Arabic & Modern Calligraphy (English / Latin with Arabic calligraphic style)
+  {
+    id: "el_messiri_cormorant",
+    label: "El Messiri + Cormorant Garamond (Modern Arabic Calligraphy)",
+    category: "Arabic & Modern Calligraphy",
+    headingFont: "'El Messiri', 'Cormorant Garamond', serif",
+    bodyFont: "'Cormorant Garamond', serif",
+    headingType: "script",
+    scaleAdjustment: 1.05,
+    isPremium: false,
+    description: "Modern flared calligraphy inspired by Arabic brushwork, tailored for flowing English titles."
+  },
+  {
+    id: "rakkas_amiri",
+    label: "Rakkas + Amiri (Bold Arabic Display Calligraphy)",
+    category: "Arabic & Modern Calligraphy",
+    headingFont: "'Rakkas', 'Amiri', serif",
+    bodyFont: "'Amiri', 'Cormorant Garamond', serif",
+    headingType: "script",
+    scaleAdjustment: 1.05,
+    isPremium: false,
+    description: "Dramatic, sweeping Ruq'ah-inspired display lettering paired with classical Naskh Amiri body text."
+  },
+  {
+    id: "reem_kufi_outfit",
+    label: "Reem Kufi + Outfit (Modern Kufic Geometric)",
+    category: "Arabic & Modern Calligraphy",
+    headingFont: "'Reem Kufi', 'Cinzel', sans-serif",
+    bodyFont: "'Outfit', 'Montserrat', sans-serif",
+    headingType: "script",
+    scaleAdjustment: 1.0,
+    isPremium: false,
+    description: "Architectural modern Kufic-inspired English display typography paired with clean geometric sans-serif."
+  },
+  {
+    id: "aref_ruqaa_amiri",
+    label: "Aref Ruqaa + Amiri (Classical Nikah & Calligraphy)",
+    category: "Arabic & Modern Calligraphy",
+    headingFont: "'Aref Ruqaa', 'Amiri', serif",
+    bodyFont: "'Amiri', 'Lora', serif",
+    headingType: "script",
+    scaleAdjustment: 1.05,
+    isPremium: false,
+    description: "Refined classical Ruq'ah calligraphic aesthetic harmonized with elegant Amiri serif."
+  },
+  {
+    id: "mirza_cormorant",
+    label: "Mirza + Cormorant Garamond (Persian & Arabic Naskh)",
+    category: "Arabic & Modern Calligraphy",
+    headingFont: "'Mirza', 'Amiri', serif",
+    bodyFont: "'Cormorant Garamond', serif",
+    headingType: "script",
+    scaleAdjustment: 1.1,
+    isPremium: false,
+    description: "Graceful Naskh-influenced English display strokes paired with timeless editorial serif."
   },
 
   // Luxury & Editorial
