@@ -109,6 +109,7 @@ export async function POST(req: Request) {
       lineageFontSize,
       splitCoupleNames,
       coupleNameFontSize,
+      heroTagline,
       enableEnvelope,
       envelopeTemplate,
       customVercelUrl,
@@ -195,6 +196,7 @@ export async function POST(req: Request) {
               ? { lineageFontSize: Math.min(40, Math.max(10, Math.round(Number(lineageFontSize)))) }
               : {}),
             ...(splitCoupleNames !== undefined ? { splitCoupleNames: Boolean(splitCoupleNames) } : {}),
+            ...(heroTagline !== undefined ? { heroTagline: heroTagline ? String(heroTagline).trim() || null : null } : {}),
             ...(coupleNameFontSize !== undefined
               ? {
                   coupleNameFontSize:
@@ -252,6 +254,7 @@ export async function POST(req: Request) {
               ? Math.min(40, Math.max(10, Math.round(Number(lineageFontSize))))
               : 14,
             splitCoupleNames: Boolean(splitCoupleNames),
+            heroTagline: heroTagline ? String(heroTagline).trim() || null : null,
             coupleNameFontSize:
               coupleNameFontSize !== undefined &&
               coupleNameFontSize !== null &&

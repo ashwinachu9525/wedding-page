@@ -248,6 +248,7 @@ export default function AdminPage() {
   const [coupleNames, setCoupleNames] = useState("Rahul Sharma & Anjali Mehta");
   const [splitCoupleNames, setSplitCoupleNames] = useState<boolean>(false);
   const [coupleNameFontSize, setCoupleNameFontSize] = useState<number | null>(null);
+  const [heroTagline, setHeroTagline] = useState<string>("");
   const [brideDetails, setBrideDetails] = useState("Daughter of Dr. Rajesh Mehta & Smt. Sunita Mehta");
   const [groomDetails, setGroomDetails] = useState("Son of Sri Suresh Sharma & Smt. Anita Sharma");
   const [brideLineageTitle, setBrideLineageTitle] = useState<string>("The Bride's Lineage");
@@ -512,6 +513,7 @@ export default function AdminPage() {
             setCoupleNames(inv.coupleNames || "");
             setSplitCoupleNames(Boolean(inv.splitCoupleNames));
             setCoupleNameFontSize(typeof inv.coupleNameFontSize === "number" ? inv.coupleNameFontSize : null);
+            setHeroTagline(inv.heroTagline || "");
             setBrideDetails(inv.brideDetails || "");
             setGroomDetails(inv.groomDetails || "");
             setBrideLineageTitle(inv.brideLineageTitle || "The Bride's Lineage");
@@ -1179,6 +1181,7 @@ export default function AdminPage() {
       setCoupleNames(inv.coupleNames);
       setSplitCoupleNames(Boolean(inv.splitCoupleNames));
       setCoupleNameFontSize(typeof inv.coupleNameFontSize === "number" ? inv.coupleNameFontSize : null);
+      setHeroTagline(inv.heroTagline || "");
       setBrideDetails(inv.brideDetails || "Daughter of Bride Family");
       setGroomDetails(inv.groomDetails || "Son of Groom Family");
       setBrideLineageTitle(inv.brideLineageTitle || "The Bride's Lineage");
@@ -1586,6 +1589,7 @@ export default function AdminPage() {
       coupleNames,
       splitCoupleNames,
       coupleNameFontSize,
+      heroTagline: heroTagline.trim() || null,
       brideDetails,
       groomDetails,
       brideLineageTitle,
@@ -2614,6 +2618,19 @@ export default function AdminPage() {
 
                 <div className="space-y-2">
                   <label className="block text-xs font-semibold uppercase tracking-wider text-[#55514C]">
+                    Celebration Badge / Hero Tagline (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={heroTagline}
+                    onChange={(e) => setHeroTagline(e.target.value)}
+                    placeholder="e.g. Imperial Nikah Celebration / The Royal Union (leave blank for theme default)"
+                    className="w-full bg-[#FAF8F5] border border-[#E8E2D9] px-3.5 py-2 text-xs rounded-xs font-medium"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#55514C]">
                     Couple Display Names (#hero &amp; Navbar)
                   </label>
                   <textarea
@@ -3638,7 +3655,7 @@ export default function AdminPage() {
                   Live Website Preview ({currentThemeObj.name})
                 </span>
                 <Link
-                  href={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&enableWeather=${enableWeather}&weatherLocation=${encodeURIComponent(weatherLocation || "")}&brideLineageTitle=${encodeURIComponent(brideLineageTitle || "")}&groomLineageTitle=${encodeURIComponent(groomLineageTitle || "")}&lineageFontSize=${lineageFontSize}&splitCoupleNames=${splitCoupleNames}&coupleNameFontSize=${coupleNameFontSize ?? ""}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}&enableLoveTouch=${enableLoveTouch}&loveTouchEmojis=${encodeURIComponent(loveTouchEmojis || "")}&loveTouchIntensity=${loveTouchIntensity}&enableChildhoodPhotos=${enableChildhoodPhotos}&childhoodTitle=${encodeURIComponent(childhoodTitle || "")}&childhoodCaption=${encodeURIComponent(childhoodCaption || "")}`}
+                  href={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&enableWeather=${enableWeather}&weatherLocation=${encodeURIComponent(weatherLocation || "")}&brideLineageTitle=${encodeURIComponent(brideLineageTitle || "")}&groomLineageTitle=${encodeURIComponent(groomLineageTitle || "")}&lineageFontSize=${lineageFontSize}&splitCoupleNames=${splitCoupleNames}&coupleNameFontSize=${coupleNameFontSize ?? ""}&heroTagline=${encodeURIComponent(heroTagline || "")}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}&enableLoveTouch=${enableLoveTouch}&loveTouchEmojis=${encodeURIComponent(loveTouchEmojis || "")}&loveTouchIntensity=${loveTouchIntensity}&enableChildhoodPhotos=${enableChildhoodPhotos}&childhoodTitle=${encodeURIComponent(childhoodTitle || "")}&childhoodCaption=${encodeURIComponent(childhoodCaption || "")}`}
                   target="_blank"
                   className="text-xs text-emerald-700 font-semibold hover:underline inline-flex items-center gap-1"
                 >
@@ -3648,10 +3665,10 @@ export default function AdminPage() {
               </div>
               <div className="flex-1 bg-gray-100 relative">
                 <iframe
-                  src={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&enableWeather=${enableWeather}&weatherLocation=${encodeURIComponent(weatherLocation || "")}&brideLineageTitle=${encodeURIComponent(brideLineageTitle || "")}&groomLineageTitle=${encodeURIComponent(groomLineageTitle || "")}&lineageFontSize=${lineageFontSize}&splitCoupleNames=${splitCoupleNames}&coupleNameFontSize=${coupleNameFontSize ?? ""}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}&enableLoveTouch=${enableLoveTouch}&loveTouchEmojis=${encodeURIComponent(loveTouchEmojis || "")}&loveTouchIntensity=${loveTouchIntensity}&enableChildhoodPhotos=${enableChildhoodPhotos}&childhoodTitle=${encodeURIComponent(childhoodTitle || "")}&childhoodCaption=${encodeURIComponent(childhoodCaption || "")}`}
+                  src={`/invite/${slugInput}?fontStyle=${inviteFontStyle}&enableAccommodations=${enableAccommodations}&accommodationsTitle=${encodeURIComponent(accommodationsTitle || "")}&enableWeather=${enableWeather}&weatherLocation=${encodeURIComponent(weatherLocation || "")}&brideLineageTitle=${encodeURIComponent(brideLineageTitle || "")}&groomLineageTitle=${encodeURIComponent(groomLineageTitle || "")}&lineageFontSize=${lineageFontSize}&splitCoupleNames=${splitCoupleNames}&coupleNameFontSize=${coupleNameFontSize ?? ""}&heroTagline=${encodeURIComponent(heroTagline || "")}&envelope=${enableEnvelope}&envelopeTemplate=${envelopeTemplate}&enableLoveTouch=${enableLoveTouch}&loveTouchEmojis=${encodeURIComponent(loveTouchEmojis || "")}&loveTouchIntensity=${loveTouchIntensity}&enableChildhoodPhotos=${enableChildhoodPhotos}&childhoodTitle=${encodeURIComponent(childhoodTitle || "")}&childhoodCaption=${encodeURIComponent(childhoodCaption || "")}`}
                   className="w-full h-full border-none"
                   title="Live Landing Page Preview"
-                  key={`${slugInput}-${inviteTheme}-${inviteFontStyle}-${enableAccommodations}-${enableWeather}-${lineageFontSize}-${coupleNameFontSize ?? "auto"}-${enableLoveTouch}-${loveTouchIntensity}-${enableChildhoodPhotos}-${splitCoupleNames}-${previewKey}`}
+                  key={`${slugInput}-${inviteTheme}-${inviteFontStyle}-${enableAccommodations}-${enableWeather}-${lineageFontSize}-${coupleNameFontSize ?? "auto"}-${heroTagline}-${enableLoveTouch}-${loveTouchIntensity}-${enableChildhoodPhotos}-${splitCoupleNames}-${previewKey}`}
                 />
               </div>
             </div>

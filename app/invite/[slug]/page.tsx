@@ -156,6 +156,7 @@ function InviteLandingContent() {
   const urlLineageFontSize = searchParams ? searchParams.get("lineageFontSize") : null;
   const urlSplitCoupleNames = searchParams ? searchParams.get("splitCoupleNames") : null;
   const urlCoupleNameFontSize = searchParams ? searchParams.get("coupleNameFontSize") : null;
+  const urlHeroTagline = searchParams ? searchParams.get("heroTagline") : null;
   const urlEnableEnvelope = searchParams ? searchParams.get("envelope") : null;
   const urlEnvelopeTemplate = searchParams ? searchParams.get("envelopeTemplate") : null;
   const urlEnableLoveTouch = searchParams ? searchParams.get("enableLoveTouch") : null;
@@ -291,7 +292,9 @@ function InviteLandingContent() {
     ? urlSplitCoupleNames === "true"
     : Boolean(invite.splitCoupleNames);
 
-  const effectiveCoupleNameFontSize =
+  const effectiveHeroTagline = urlHeroTagline !== null
+    ? urlHeroTagline
+    : (invite.heroTagline || "");
     urlCoupleNameFontSize !== null
       ? urlCoupleNameFontSize === "" || urlCoupleNameFontSize === "auto"
         ? null
@@ -441,6 +444,7 @@ function InviteLandingContent() {
           coupleNames={invite.coupleNames}
           splitCoupleNames={effectiveSplitCoupleNames}
           coupleNameFontSize={effectiveCoupleNameFontSize}
+          heroTagline={effectiveHeroTagline}
           weddingDate={invite.weddingDate}
           weddingDateDisplay={invite.weddingDateDisplay}
           venueName={invite.venueName}

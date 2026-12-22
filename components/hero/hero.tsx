@@ -12,6 +12,7 @@ interface HeroProps {
   coupleNames?: string;
   splitCoupleNames?: boolean;
   coupleNameFontSize?: number | null;
+  heroTagline?: string | null;
   weddingDate?: string;
   weddingDateDisplay?: string;
   venueName?: string;
@@ -29,6 +30,7 @@ export function Hero({
   coupleNames = "Rahul Sharma & Priya Mehta",
   splitCoupleNames = false,
   coupleNameFontSize = null,
+  heroTagline = null,
   weddingDate = "2026-11-21T10:30:00",
   weddingDateDisplay = "November 21–22, 2026",
   venueName = "The Tamarind Tree & The Leela Palace, Bangalore",
@@ -212,6 +214,11 @@ export function Hero({
             <p className="text-[11px] italic tracking-wide opacity-80 max-w-md mx-auto mb-6">
               &quot;With the blessings of Allah, we joyfully invite you to the marriage ceremony of&quot;
             </p>
+            {heroTagline?.trim() && (
+              <span className="inline-block px-3 py-1 bg-[#E6C280]/15 border border-[#E6C280]/40 text-[#E6C280] text-[10px] uppercase tracking-[0.26em] font-bold mb-4">
+                {heroTagline.trim()}
+              </span>
+            )}
             <div className="absolute bottom-1 right-2 w-20 h-20 pointer-events-none opacity-20 text-[#E6C280]">
               <svg className="w-full h-full fill-current" viewBox="0 0 100 100">
                 <path d="M50,10 C50,10 47,25 35,30 C30,32 20,35 20,50 L20,95 L80,95 L80,50 C80,35 70,32 65,30 C53,25 50,10 50,10 Z M15,95 L85,95 M30,95 L30,65 C30,60 35,55 50,55 C65,55 70,60 70,65 L70,95 Z" />
@@ -244,6 +251,11 @@ export function Hero({
             <p className="text-[11px] italic tracking-wide opacity-80 max-w-md mx-auto mb-5">
               &quot;With gratitude to Allah, we invite you to share in our sacred union&quot;
             </p>
+            {heroTagline?.trim() && (
+              <span className="inline-block px-3 py-1 bg-[#8C3B2B]/10 border border-[#8C3B2B]/35 text-[#8C3B2B] text-[10px] uppercase tracking-[0.26em] font-bold mb-4">
+                {heroTagline.trim()}
+              </span>
+            )}
           </>
         )}
 
@@ -262,7 +274,7 @@ export function Hero({
               بَارَكَ اللَّهُ لَكُمَا
             </p>
             <p className="text-[10px] uppercase tracking-[0.3em] text-[#B87333] font-bold mb-2">
-              May Allah Bless Your Union
+              {heroTagline?.trim() || "May Allah Bless Your Union"}
             </p>
             <p className="text-[11px] italic tracking-wide opacity-80 max-w-md mx-auto mb-5">
               &quot;Together with our families, we welcome you under the golden desert skies&quot;
@@ -291,7 +303,7 @@ export function Hero({
               Bismillahi Rahmani Raheem
             </p>
             <span className="inline-block px-3 py-1 bg-[#2EC4B6]/15 border border-[#2EC4B6]/40 text-[#2EC4B6] text-[10px] uppercase tracking-[0.26em] font-bold mb-4">
-              Imperial Nikah Celebration
+              {heroTagline?.trim() || "Imperial Nikah Celebration"}
             </span>
           </>
         )}
@@ -314,6 +326,11 @@ export function Hero({
             <p className="text-[11px] italic tracking-wide text-[#0F5132]/75 max-w-md mx-auto mb-5">
               &quot;And of His signs is that He created for you mates from among yourselves&quot; (30:21)
             </p>
+            {heroTagline?.trim() && (
+              <span className="inline-block px-3 py-1 bg-[#0F5132]/10 border border-[#0F5132]/30 text-[#0F5132] text-[10px] uppercase tracking-[0.26em] font-bold mb-4">
+                {heroTagline.trim()}
+              </span>
+            )}
           </>
         )}
 
@@ -327,7 +344,7 @@ export function Hero({
               </svg>
             </div>
             <p className="text-[10px] uppercase tracking-[0.25em] text-[#FF9933] font-bold mb-2">
-              || Shri Ganeshaya Namah ||
+              {heroTagline?.trim() || "|| Shri Ganeshaya Namah ||"}
             </p>
             <p className="text-[11px] italic tracking-wide opacity-80 max-w-md mx-auto mb-6">
               &quot;With the blessings of Almighty and Elders, we joyfully invite you to the auspicious wedding ceremony of&quot;
@@ -350,7 +367,7 @@ export function Hero({
               </svg>
             </div>
             <p className="text-[10px] uppercase tracking-[0.25em] text-[#2B3E50] font-bold mb-2">
-              Holy Matrimony
+              {heroTagline?.trim() || "Holy Matrimony"}
             </p>
             <p className="text-[11px] italic tracking-wide opacity-80 max-w-md mx-auto mb-6">
               &quot;In the grace of God and our families, we invite you to witness the wedding ceremony uniting&quot;
@@ -370,7 +387,7 @@ export function Hero({
             <div className="absolute -bottom-16 -right-16 w-40 h-40 rounded-full bg-sky-400/20 blur-2xl pointer-events-none" />
             <div className="inline-flex items-center gap-2 bg-white/60 backdrop-blur-md px-4 py-1.5 rounded-full border border-indigo-200/80 text-[11px] uppercase tracking-[0.28em] font-semibold text-indigo-700 mb-5 shadow-xs">
               <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
-              <span>Frosted Glass Celebration</span>
+              <span>{heroTagline?.trim() || "Frosted Glass Celebration"}</span>
             </div>
           </>
         )}
@@ -380,7 +397,7 @@ export function Hero({
             <div className="absolute -top-20 right-0 w-44 h-44 rounded-full bg-sky-400/15 blur-3xl pointer-events-none" />
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#7DD3FC]/35 text-[11px] uppercase tracking-[0.3em] font-semibold text-[#7DD3FC] mb-5">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Celestial Noir Union</span>
+              <span>{heroTagline?.trim() || "Celestial Noir Union"}</span>
             </div>
           </>
         )}
@@ -393,7 +410,7 @@ export function Hero({
               </svg>
             </div>
             <p className="text-[11px] uppercase tracking-[0.3em] text-[#C05672] font-bold mb-2">
-              Forever &amp; Always
+              {heroTagline?.trim() || "Forever & Always"}
             </p>
             <p className="text-xs italic opacity-80 max-w-md mx-auto mb-5">
               &ldquo;Two hearts, one love story — joyfully inviting you to celebrate with us&rdquo;
@@ -405,7 +422,7 @@ export function Hero({
           <>
             <div className="inline-flex items-center gap-2 bg-violet-100/80 px-4 py-1.5 rounded-full border border-violet-300 text-[11px] uppercase tracking-[0.28em] font-bold text-[#6D28D9] mb-4">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Written in the Stars</span>
+              <span>{heroTagline?.trim() || "Written in the Stars"}</span>
             </div>
             <p className="text-xs italic opacity-80 max-w-md mx-auto mb-5">
               &ldquo;Under twilight skies, two souls begin their forever&rdquo;
@@ -424,7 +441,7 @@ export function Hero({
               <span className="h-[1px] flex-1 bg-[#6B7F5E]/40" />
             </div>
             <p className="text-[10px] uppercase tracking-[0.35em] text-[#6B7F5E] font-bold mb-4">
-              A Celebration of Love
+              {heroTagline?.trim() || "A Celebration of Love"}
             </p>
           </>
         )}
@@ -433,7 +450,7 @@ export function Hero({
         {!["hindu_royal", "arabic_royal", "arabic_andalus", "arabic_desert", "arabic_ottoman", "arabic_mashrabiya", "christian_royal", "glass_aurora", "glass_obsidian", "romantic_blush", "romantic_lavender", "champagne_pearl"].includes(themeKey) && (
           <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/20 text-xs uppercase tracking-[0.3em] font-medium mb-6">
             <Sparkles className={`w-3.5 h-3.5 ${accentClass}`} />
-            <span>The Royal Union</span>
+            <span>{heroTagline?.trim() || "The Royal Union"}</span>
             <Sparkles className={`w-3.5 h-3.5 ${accentClass}`} />
           </div>
         )}
