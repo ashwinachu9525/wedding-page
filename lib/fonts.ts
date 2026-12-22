@@ -105,6 +105,72 @@ export const FONT_PAIRINGS: FontPairing[] = [
 
   // Romantic & Calligraphy
   {
+    id: "lavishly_yours_cormorant",
+    label: "Lavishly Yours + Cormorant Garamond (Modern Pointed-Pen)",
+    category: "Romantic & Calligraphy",
+    headingFont: "'Lavishly Yours', 'Great Vibes', cursive",
+    bodyFont: "'Cormorant Garamond', serif",
+    headingType: "script",
+    scaleAdjustment: 1.3,
+    isPremium: false,
+    description: "Airy modern pointed-pen calligraphy with tall looping flourishes and delicate ink contrast."
+  },
+  {
+    id: "monsieur_doulaise_cormorant",
+    label: "Monsieur La Doulaise + Cormorant (Fine Nib Calligraphy)",
+    category: "Romantic & Calligraphy",
+    headingFont: "'Monsieur La Doulaise', 'Pinyon Script', cursive",
+    bodyFont: "'Cormorant Garamond', serif",
+    headingType: "script",
+    scaleAdjustment: 1.35,
+    isPremium: false,
+    description: "Ultra-delicate hairline loops and organic pointed-pen strokes paired with classic editorial serif."
+  },
+  {
+    id: "corinthia_cormorant",
+    label: "Corinthia + Cormorant Garamond (Flowing Modern Script)",
+    category: "Romantic & Calligraphy",
+    headingFont: "'Corinthia', 'Great Vibes', cursive",
+    bodyFont: "'Cormorant Garamond', serif",
+    headingType: "script",
+    scaleAdjustment: 1.3,
+    isPremium: false,
+    description: "Graceful, sweeping modern calligraphy with smooth, luminous loops and crisp legibility."
+  },
+  {
+    id: "fleur_de_leah_eb_garamond",
+    label: "Fleur De Leah + EB Garamond (Ornate Nib Script)",
+    category: "Romantic & Calligraphy",
+    headingFont: "'Fleur De Leah', 'Great Vibes', cursive",
+    bodyFont: "'EB Garamond', serif",
+    headingType: "script",
+    scaleAdjustment: 1.25,
+    isPremium: false,
+    description: "Artistic pointed-pen script with expressive looped capitals and romantic ink flourishes."
+  },
+  {
+    id: "imperial_script_cormorant",
+    label: "Imperial Script + Cormorant (Editorial Nib Calligraphy)",
+    category: "Romantic & Calligraphy",
+    headingFont: "'Imperial Script', 'Pinyon Script', cursive",
+    bodyFont: "'Cormorant Garamond', serif",
+    headingType: "script",
+    scaleAdjustment: 1.3,
+    isPremium: false,
+    description: "Tall, dramatic pointed-pen ascenders and sweeping flourishes for luxury wedding titles."
+  },
+  {
+    id: "whisper_lora",
+    label: "Whisper + Lora (Bouncy Handwritten Nib)",
+    category: "Romantic & Calligraphy",
+    headingFont: "'Whisper', 'WindSong', cursive",
+    bodyFont: "'Lora', serif",
+    headingType: "script",
+    scaleAdjustment: 1.3,
+    isPremium: false,
+    description: "Light, bouncy modern hand-lettered ink calligraphy with an organic, effortless rhythm."
+  },
+  {
     id: "great_vibes_cormorant",
     label: "Great Vibes + Cormorant Garamond (Romantic & Calligraphy)",
     category: "Romantic & Calligraphy",
