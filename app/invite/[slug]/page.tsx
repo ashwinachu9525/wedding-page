@@ -295,6 +295,8 @@ function InviteLandingContent() {
   const effectiveHeroTagline = urlHeroTagline !== null
     ? urlHeroTagline
     : (invite.heroTagline || "");
+
+  const effectiveCoupleNameFontSize =
     urlCoupleNameFontSize !== null
       ? urlCoupleNameFontSize === "" || urlCoupleNameFontSize === "auto"
         ? null
