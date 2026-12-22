@@ -53,11 +53,17 @@ body {
 }
 
 .invitation-container h1,
+.invitation-container h1 span:not(.font-sans),
 .invitation-container h2,
+.invitation-container h2 span:not(.font-sans),
 .invitation-container h3,
+.invitation-container h3 span:not(.font-sans),
 .invitation-container h4,
+.invitation-container h4 span:not(.font-sans),
 .invitation-container .font-serif,
-.invitation-container [data-heading="true"] {
+.invitation-container .font-serif span:not(.font-sans),
+.invitation-container [data-heading="true"],
+.invitation-container [data-heading="true"] span:not(.font-sans) {
   font-family: var(--invitation-heading-font, serif) !important;
 }
 

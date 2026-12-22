@@ -171,6 +171,17 @@ export const FONT_PAIRINGS: FontPairing[] = [
     description: "Light, bouncy modern hand-lettered ink calligraphy with an organic, effortless rhythm."
   },
   {
+    id: "pinyon_cormorant",
+    label: "Pinyon Script + Cormorant Garamond (Romantic & Calligraphy)",
+    category: "Romantic & Calligraphy",
+    headingFont: "'Pinyon Script', cursive",
+    bodyFont: "'Cormorant Garamond', serif",
+    headingType: "script",
+    scaleAdjustment: 1.3,
+    isPremium: false,
+    description: "Classic romantic round-hand calligraphy with dramatic flourishes and crisp editorial serif."
+  },
+  {
     id: "great_vibes_cormorant",
     label: "Great Vibes + Cormorant Garamond (Romantic & Calligraphy)",
     category: "Romantic & Calligraphy",
