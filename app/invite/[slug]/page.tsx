@@ -155,6 +155,7 @@ function InviteLandingContent() {
   const urlGroomLineageTitle = searchParams ? searchParams.get("groomLineageTitle") : null;
   const urlLineageFontSize = searchParams ? searchParams.get("lineageFontSize") : null;
   const urlSplitCoupleNames = searchParams ? searchParams.get("splitCoupleNames") : null;
+  const urlCoupleNameFontSize = searchParams ? searchParams.get("coupleNameFontSize") : null;
   const urlEnableEnvelope = searchParams ? searchParams.get("envelope") : null;
   const urlEnvelopeTemplate = searchParams ? searchParams.get("envelopeTemplate") : null;
   const urlEnableLoveTouch = searchParams ? searchParams.get("enableLoveTouch") : null;
@@ -289,6 +290,17 @@ function InviteLandingContent() {
   const effectiveSplitCoupleNames = urlSplitCoupleNames !== null
     ? urlSplitCoupleNames === "true"
     : Boolean(invite.splitCoupleNames);
+
+  const effectiveCoupleNameFontSize =
+    urlCoupleNameFontSize !== null
+      ? urlCoupleNameFontSize === "" || urlCoupleNameFontSize === "auto"
+        ? null
+        : Number.isFinite(Number(urlCoupleNameFontSize))
+        ? Number(urlCoupleNameFontSize)
+        : null
+      : typeof invite.coupleNameFontSize === "number"
+      ? invite.coupleNameFontSize
+      : null;
 
   const effectiveEnableChildhoodPhotos = urlEnableChildhoodPhotos !== null
     ? urlEnableChildhoodPhotos === "true"
@@ -428,6 +440,7 @@ function InviteLandingContent() {
         <Hero
           coupleNames={invite.coupleNames}
           splitCoupleNames={effectiveSplitCoupleNames}
+          coupleNameFontSize={effectiveCoupleNameFontSize}
           weddingDate={invite.weddingDate}
           weddingDateDisplay={invite.weddingDateDisplay}
           venueName={invite.venueName}

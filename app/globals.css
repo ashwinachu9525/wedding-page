@@ -89,16 +89,16 @@ body {
 }
 
 /* Apply optical font size scaling for script calligraphy (e.g. Tangerine/Pinyon need roughly 25-45% boost to match serif impact) */
-.invitation-container[data-heading-type="script"] h1 {
+.invitation-container[data-heading-type="script"] h1:not([data-custom-size="true"]) {
   font-size: calc(3.5rem * var(--heading-scale, 1.25)) !important;
 }
 @media (min-width: 640px) {
-  .invitation-container[data-heading-type="script"] h1 {
+  .invitation-container[data-heading-type="script"] h1:not([data-custom-size="true"]) {
     font-size: calc(5rem * var(--heading-scale, 1.25)) !important;
   }
 }
 @media (min-width: 768px) {
-  .invitation-container[data-heading-type="script"] h1 {
+  .invitation-container[data-heading-type="script"] h1:not([data-custom-size="true"]) {
     font-size: calc(6.5rem * var(--heading-scale, 1.25)) !important;
   }
 }

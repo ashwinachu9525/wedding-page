@@ -34,6 +34,7 @@ export interface InvitationData {
   enableAccommodations?: boolean;
   accommodationsTitle?: string;
   splitCoupleNames?: boolean;
+  coupleNameFontSize?: number | null;
   enableEnvelope?: boolean;
   envelopeTemplate?: string;
   enableLoveTouch?: boolean;

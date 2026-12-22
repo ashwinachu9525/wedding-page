@@ -11,6 +11,7 @@ import { toast } from "sonner";
 interface HeroProps {
   coupleNames?: string;
   splitCoupleNames?: boolean;
+  coupleNameFontSize?: number | null;
   weddingDate?: string;
   weddingDateDisplay?: string;
   venueName?: string;
@@ -27,6 +28,7 @@ type NotifState = "idle" | "requesting" | "granted" | "denied" | "unsupported";
 export function Hero({
   coupleNames = "Rahul Sharma & Priya Mehta",
   splitCoupleNames = false,
+  coupleNameFontSize = null,
   weddingDate = "2026-11-21T10:30:00",
   weddingDateDisplay = "November 21–22, 2026",
   venueName = "The Tamarind Tree & The Leela Palace, Bangalore",
@@ -436,18 +438,49 @@ export function Hero({
           </div>
         )}
 
-        <h1 className={`font-serif tracking-tight w-full max-w-5xl mx-auto px-2 ${headingType === "script" ? "font-normal leading-tight" : "uppercase leading-none"} ${
-          ["hindu_royal", "arabic_royal", "arabic_andalus", "arabic_desert", "arabic_ottoman", "arabic_mashrabiya", "christian_royal"].includes(themeKey)
-            ? "text-3xl sm:text-5xl md:text-6xl my-4"
-            : "text-4xl sm:text-6xl md:text-7xl lg:text-8xl"
-        }`}>
-          <CoupleNameDisplay
-            names={coupleNames}
-            headingType={headingType}
-            multiLine={true}
-            splitAmpersand={splitCoupleNames}
-          />
-        </h1>
+        {(() => {
+          const hasCustomSize =
+            typeof coupleNameFontSize === "number" &&
+            Number.isFinite(coupleNameFontSize) &&
+            coupleNameFontSize > 0;
+          const clampedSize = hasCustomSize
+            ? Math.min(120, Math.max(16, Math.round(coupleNameFontSize)))
+            : undefined;
+          const isCultural = [
+            "hindu_royal",
+            "arabic_royal",
+            "arabic_andalus",
+            "arabic_desert",
+            "arabic_ottoman",
+            "arabic_mashrabiya",
+            "christian_royal",
+          ].includes(themeKey);
+
+          return (
+            <h1
+              data-custom-size={hasCustomSize ? "true" : undefined}
+              style={hasCustomSize ? { fontSize: `${clampedSize}px`, lineHeight: headingType === "script" ? 1.15 : 1.05 } : undefined}
+              className={`font-serif tracking-tight w-full max-w-5xl mx-auto px-2 ${
+                headingType === "script" ? "font-normal leading-tight" : "uppercase leading-none"
+              } ${
+                hasCustomSize
+                  ? isCultural
+                    ? "my-4"
+                    : ""
+                  : isCultural
+                  ? "text-3xl sm:text-5xl md:text-6xl my-4"
+                  : "text-4xl sm:text-6xl md:text-7xl lg:text-8xl"
+              }`}
+            >
+              <CoupleNameDisplay
+                names={coupleNames}
+                headingType={headingType}
+                multiLine={true}
+                splitAmpersand={splitCoupleNames}
+              />
+            </h1>
+          );
+        })()}
 
         <div className="w-32 h-[1px] bg-current/30 mx-auto my-4" />
 

@@ -108,6 +108,7 @@ export async function POST(req: Request) {
       groomLineageTitle,
       lineageFontSize,
       splitCoupleNames,
+      coupleNameFontSize,
       enableEnvelope,
       envelopeTemplate,
       customVercelUrl,
@@ -194,6 +195,16 @@ export async function POST(req: Request) {
               ? { lineageFontSize: Math.min(40, Math.max(10, Math.round(Number(lineageFontSize)))) }
               : {}),
             ...(splitCoupleNames !== undefined ? { splitCoupleNames: Boolean(splitCoupleNames) } : {}),
+            ...(coupleNameFontSize !== undefined
+              ? {
+                  coupleNameFontSize:
+                    coupleNameFontSize === null || coupleNameFontSize === ""
+                      ? null
+                      : Number.isFinite(Number(coupleNameFontSize))
+                      ? Math.min(120, Math.max(16, Math.round(Number(coupleNameFontSize))))
+                      : null,
+                }
+              : {}),
             ...(enableEnvelope !== undefined ? { enableEnvelope: Boolean(enableEnvelope) } : {}),
             ...(envelopeTemplate !== undefined ? { envelopeTemplate } : {}),
             ...(customVercelUrl !== undefined ? { customVercelUrl: customVercelUrl ? String(customVercelUrl).trim().replace(/\/+$/, "") : null } : {}),
@@ -241,6 +252,13 @@ export async function POST(req: Request) {
               ? Math.min(40, Math.max(10, Math.round(Number(lineageFontSize))))
               : 14,
             splitCoupleNames: Boolean(splitCoupleNames),
+            coupleNameFontSize:
+              coupleNameFontSize !== undefined &&
+              coupleNameFontSize !== null &&
+              coupleNameFontSize !== "" &&
+              Number.isFinite(Number(coupleNameFontSize))
+                ? Math.min(120, Math.max(16, Math.round(Number(coupleNameFontSize))))
+                : null,
             enableEnvelope: enableEnvelope !== undefined ? Boolean(enableEnvelope) : false,
             envelopeTemplate: envelopeTemplate || "classic-gold",
             customVercelUrl: customVercelUrl ? String(customVercelUrl).trim().replace(/\/+$/, "") : null,

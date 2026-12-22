@@ -82,6 +82,7 @@ model Invitation {
   enableAccommodations Boolean          @default(true)
   accommodationsTitle  String?          @default("Accommodations & Venue Directions")
   splitCoupleNames     Boolean          @default(false)
+  coupleNameFontSize   Int?             // Optional custom px font size for Hero Couple Display Names
   enableEnvelope       Boolean          @default(false)
   envelopeTemplate     String           @default("classic-gold")
   enableLoveTouch      Boolean          @default(false)
