@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
   Music, VolumeX, Volume2, Calendar, MapPin, Heart,
-  Image as ImageIcon, Sparkles, Send, Menu, X, Share2, Copy, Check,
+  Image as ImageIcon, Sparkles, Send, Menu, X, Share2, Copy, Check, Square, Play,
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatHeadingText } from "@/lib/fonts";
@@ -168,6 +168,7 @@ export function Navbar({
   })();
 
   return (
+    <>
     <header className="sticky top-0 z-40 bg-current/5 backdrop-blur-md border-b border-current/10 px-3 sm:px-8 py-2.5 sm:py-4 transition-colors duration-500">
       {playableAudioUrl && <audio ref={audioRef} src={playableAudioUrl} preload="auto" loop />}
 
@@ -304,5 +305,29 @@ export function Navbar({
         </div>
       )}
     </header>
+
+    {/* Small Floating Music Stop / Play Button */}
+    {playableAudioUrl && (
+      <button
+        type="button"
+        onClick={toggleAudio}
+        aria-label={isPlayingMusic ? "Stop background music" : "Play background music"}
+        title={isPlayingMusic ? "Stop Music" : "Play Music"}
+        className="fixed bottom-4 right-4 z-50 bg-[#1F1D1A]/90 backdrop-blur-md text-[#FAF8F5] border border-[#D4AF37]/60 px-3 py-2 rounded-full shadow-lg text-xs font-medium flex items-center gap-1.5 hover:bg-[#2E2A25] hover:border-[#D4AF37] transition-all active:scale-95 cursor-pointer"
+      >
+        {isPlayingMusic ? (
+          <>
+            <Square className="w-3 h-3 fill-[#D4AF37] text-[#D4AF37]" />
+            <span>Stop</span>
+          </>
+        ) : (
+          <>
+            <Play className="w-3 h-3 fill-[#D4AF37] text-[#D4AF37]" />
+            <span>Music</span>
+          </>
+        )}
+      </button>
+    )}
+    </>
   );
 }
